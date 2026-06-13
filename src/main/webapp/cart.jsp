@@ -95,9 +95,17 @@
 
 				<div style="margin-right:130px;">
 					<div style="text-align:right;">
-						<em style="color:#ff6600;">
-							登录后确认是否享有优惠&nbsp;&nbsp;
-						</em> 赠送积分: <em style="color:#ff6600;">${cart.total}</em>&nbsp; 商品金额: <strong style="color:#ff6600;">￥${cart.total}</strong>
+						商品金额(原价): <strong style="color:#ff6600;">￥${cart.total}</strong>
+						<c:if test="${discountResult.discount > 0}">
+							<br/>
+							优惠<c:if test="${!empty discountResult.discountName}">(${discountResult.discountName})</c:if>:
+							<strong style="color:#ff6600;">-￥${discountResult.discount}</strong>
+							<br/>
+							应付金额: <strong style="color:#ff6600;">￥${discountResult.finalTotal}</strong>
+						</c:if>
+						<c:if test="${discountResult.discount <= 0}">
+							<br/><em style="color:#999;">暂无可用折扣，按原价结算</em>
+						</c:if>
 					</div>
 					<div style="text-align:right;margin-top:10px;margin-bottom:10px;">
 						<a href="javascript:void(0);" onclick="clearCart()" id="clear" class="clear">清空购物车</a>

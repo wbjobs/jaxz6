@@ -75,7 +75,9 @@
             #{address},
             #{name},
             #{telephone},
-            #{user.uid}
+            #{user.uid},
+            #{originalTotal},
+            #{discount}
         )
     </select>
     <select id="addOrderItem" parameterType="OrderItem">

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ssm.dao.AdminDiscountMapper">
+
+    <!-- 列表: left join category 回显分类名(cname); cid 为空则 cname 为 null(全场) -->
+    <select id="findAllDiscountRule" resultType="ssm.entity.DiscountRule">
+        select r.*, c.cname
+        from discount_rule r
+        left join category c on r.cid = c.cid
+    </select>
+
+    <!-- 显式列名, 避免展示用的 cname 字段干扰 -->
+    <select id="addDiscountRule" parameterType="ssm.entity.DiscountRule">
+        insert into discount_rule
+            (did, dname, dtype, cid, threshold, dvalue, starttime, endtime, dstate)
+        values
+            (#{did}, #{dname}, #{dtype}, #{cid}, #{threshold}, #{dvalue},
+             #{startTime}, #{endTime}, #{dstate})
+    </select>
+
+    <select id="delDiscountRuleById" parameterType="String">
+        delete from discount_rule where did = #{did}
+    </select>
+
+    <select id="findDiscountRuleById" parameterType="String"
+            resultType="ssm.entity.DiscountRule">
+        select * from discount_rule where did = #{did}
+    </select>
+
+    <select id="updateDiscountRule" parameterType="ssm.entity.DiscountRule">
+        update discount_rule set
+            dname = #{dname},
+            dtype = #{dtype},
+            cid = #{cid},
+            threshold = #{threshold},
+            dvalue = #{dvalue},
+            starttime = #{startTime},
+            endtime = #{endTime},
+            dstate = #{dstate}
+        where did = #{did}
+    </select>
+
+    <select id="findAllCategory" parameterType="Category"
+            resultType="ssm.entity.Category">
+        select * from category
+    </select>
+</mapper>

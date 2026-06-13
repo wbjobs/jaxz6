@@ -60,6 +60,15 @@ body {
 								<td width="15%"><span class="subtotal">￥${orderItem.subtotal}</span></td>
 							</tr>
 						</c:forEach>
+							<tr class="active">
+								<td colspan="5" style="text-align: right;">
+									商品金额(原价): <strong style="color: #ff6600;">￥${order.originalTotal}元</strong>
+									<c:if test="${order.discount > 0}">
+										&nbsp;&nbsp;优惠: <strong style="color: #ff6600;">-￥${order.discount}元</strong>
+									</c:if>
+									&nbsp;&nbsp;实付金额: <strong style="color: #ff6600;">￥${order.total}元</strong>
+								</td>
+							</tr>
 						</tbody>
 					</c:forEach>
 				</table>

@@ -10,10 +10,12 @@ import ssm.entity.Order;
 import ssm.entity.OrderItem;
 import ssm.entity.Product;
 import ssm.entity.User;
+import ssm.service.DiscountService;
 import ssm.service.ProductService;
 import ssm.utils.CommonsUtils;
 import ssm.vo.Cart;
 import ssm.vo.CartItem;
+import ssm.vo.DiscountResult;
 import ssm.vo.PageBean;
 import ssm.vo.ProductVo;
 
@@ -30,6 +32,9 @@ public class ProductController {
     
     @Autowired
     ProductService service;
+
+    @Autowired
+    DiscountService discountService;
     
     // 实现分页获取商品列表
     @RequestMapping(value = "/productList", method = RequestMethod.GET)
@@ -213,9 +218,9 @@ public class ProductController {
         cart.setTotal(total);
         
         session.setAttribute("cart", cart);
-        return "redirect:/cart.jsp";
+        return "redirect:/cart";
     }
-    
+
     //从购物车删除单个商品订单。
     @RequestMapping(value = "/delProductFromCart")
     public String delProductFromCart(HttpServletRequest request, HttpSession session){
@@ -233,17 +238,26 @@ public class ProductController {
             cart.setCartItems(cartItems);
         }
         session.setAttribute("cart", cart);
-        return "redirect:"+ request.getContextPath() +"/cart.jsp";
+        return "redirect:/cart";
     }
-    
+
     //清空购物车
     @RequestMapping(value = "/clearCart")
     public String clearCart(HttpServletRequest request, HttpSession session) {
         session.removeAttribute("cart");
-        return "redirect:" + request.getContextPath() + "/cart.jsp";
+        return "redirect:/cart";
     }
     
     
+    //进入购物车页面: 计算最优折扣并展示(不改动 Cart.total, 仅用于页面显示)
+    @RequestMapping(value = "/cart")
+    public String cart(HttpServletRequest request, HttpSession session){
+        Cart cart = (Cart) session.getAttribute("cart");
+        DiscountResult discountResult = discountService.calcBestDiscount(cart);
+        request.setAttribute("discountResult", discountResult);
+        return "/cart";
+    }
+
     //提交订单
     @RequestMapping(value = "/submitOrder")
     public String submitOrder(HttpServletRequest request, HttpSession session){
@@ -260,7 +274,11 @@ public class ProductController {
         order.setOrderTime(new Date());
         //3、private double total;  // 订单总金额
         Cart cart = (Cart) session.getAttribute("cart");
-        order.setTotal(cart.getTotal());
+        //计算最优折扣: 原价 / 优惠 / 实付(没匹配到折扣时 discount=0, 实付=原价)
+        DiscountResult discountResult = discountService.calcBestDiscount(cart);
+        order.setOriginalTotal(discountResult.getOriginalTotal());
+        order.setDiscount(discountResult.getDiscount());
+        order.setTotal(discountResult.getFinalTotal());
         //4、private int state;  //是否已付款，1:已付款  0：未付款
         order.setState(0);
         //5、private String address;  // 收货地址

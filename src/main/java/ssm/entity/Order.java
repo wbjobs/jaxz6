@@ -17,7 +17,9 @@ public class Order implements Serializable {
 	  `uid` varchar(32) DEFAULT NULL*/
     private String oid;  //订单号
     private Date orderTime;  // 下单时间
-    private double total;  // 订单总金额
+    private double total;  // 订单总金额(实付: 折后金额)
+    private double originalTotal;  // 折前原价
+    private double discount;  // 优惠金额
     private int state;  //是否已付款，1:已付款  0：未付款
     
     private String address;  // 收货地址
@@ -51,6 +53,22 @@ public class Order implements Serializable {
 
     public void setTotal(double total) {
         this.total = total;
+    }
+
+    public double getOriginalTotal() {
+        return originalTotal;
+    }
+
+    public void setOriginalTotal(double originalTotal) {
+        this.originalTotal = originalTotal;
+    }
+
+    public double getDiscount() {
+        return discount;
+    }
+
+    public void setDiscount(double discount) {
+        this.discount = discount;
     }
 
     public int getState() {
