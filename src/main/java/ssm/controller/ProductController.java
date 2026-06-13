@@ -2,10 +2,13 @@ package ssm.controller;
 
 
 import org.apache.commons.beanutils.BeanUtils;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import ssm.cache.RedisCache;
 import ssm.entity.Order;
 import ssm.entity.OrderItem;
 import ssm.entity.Product;
@@ -22,14 +25,17 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Type;
 import java.util.*;
 
 
 @Controller
 public class ProductController {
-    
+
     @Autowired
     ProductService service;
+    @Autowired
+    private RedisCache cache;
     
     // 实现分页获取商品列表
     @RequestMapping(value = "/productList", method = RequestMethod.GET)
@@ -51,17 +57,35 @@ public class ProductController {
     // 加载有热门商品和最新商品的页面
     @RequestMapping(value = "/index", method = RequestMethod.GET)
     public String getIndex(HttpServletRequest request){
-        // 准备热门商品
-        List<ProductVo> hotProductList = service.findHotProductList();
-        //准备最新商品
-        List<ProductVo> newProductList = service.findNewProductList();
-        
-        // 此处能不能够准备分类数据呢？
-        // 此处能不能使用切面编程？
-        //准备分类数据
-        //List<Category> categoryList = service.findAllCategory();
-        //request.setAttribute("categoryList", categoryList);
-        
+        Gson gson = new Gson();
+        Type listType = new TypeToken<List<ProductVo>>(){}.getType();
+
+        // ========== 热门商品缓存 ==========
+        String hotProductJson = (String) cache.get("hotProductListJson");
+        List<ProductVo> hotProductList;
+        if(hotProductJson == null){
+            System.out.println("缓存中没有热门商品数据，查询数据库.....");
+            hotProductList = service.findHotProductList();
+            hotProductJson = gson.toJson(hotProductList, listType);
+            cache.set("hotProductListJson", hotProductJson, 3600);
+        } else {
+            System.out.println("从缓存中获取热门商品数据.....");
+            hotProductList = gson.fromJson(hotProductJson, listType);
+        }
+
+        // ========== 最新商品缓存 ==========
+        String newProductJson = (String) cache.get("newProductListJson");
+        List<ProductVo> newProductList;
+        if(newProductJson == null){
+            System.out.println("缓存中没有最新商品数据，查询数据库.....");
+            newProductList = service.findNewProductList();
+            newProductJson = gson.toJson(newProductList, listType);
+            cache.set("newProductListJson", newProductJson, 3600);
+        } else {
+            System.out.println("从缓存中获取最新商品数据.....");
+            newProductList = gson.fromJson(newProductJson, listType);
+        }
+
         request.setAttribute("hotProductList", hotProductList);
         request.setAttribute("newProductList", newProductList);
         return "/index";

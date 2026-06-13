@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import ssm.cache.RedisCache;
 import ssm.entity.Product;
 import ssm.service.AdminProductService;
 
@@ -20,6 +21,8 @@ public class AdminUpdateProductController {
 
     @Autowired
     AdminProductService service;
+    @Autowired
+    private RedisCache cache;
 
     @RequestMapping(value = "/adminUpdateProduct", method = RequestMethod.POST)
     public String doAddProduct(HttpServletRequest request) throws UnsupportedEncodingException {
@@ -50,6 +53,9 @@ public class AdminUpdateProductController {
         product.setPflag(0);
         //3传递数据给service层
         service.updateProduct(product);
+        // 清除热门商品和最新商品缓存
+        cache.delete("hotProductListJson");
+        cache.delete("newProductListJson");
 
         return "redirect:/adminProductList";
     }

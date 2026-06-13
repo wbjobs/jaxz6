@@ -10,10 +10,11 @@ import org.springframework.stereotype.Component;
 import ssm.utils.ProtoStuffSerializerUtil;
 
 import java.io.Serializable;
+import java.util.concurrent.TimeUnit;
 
 @Component
 public class RedisCache {
-    
+
     @Autowired
     private RedisTemplate<Serializable, Object> redisTemplate;
     
@@ -62,6 +63,38 @@ public class RedisCache {
         return ProtoStuffSerializerUtil.deserialize(result, targetClass);
     }
 
+    /**
+     * function:写入缓存，带过期时间
+     * @param key     缓存键
+     * @param value   缓存值
+     * @param timeout 过期时间（秒）
+     * @return 是否写入成功
+     */
+    public boolean set(final String key, Object value, long timeout) {
+        boolean result = false;
+        try {
+            ValueOperations<Serializable, Object> operations = redisTemplate.opsForValue();
+            operations.set(key, value, timeout, TimeUnit.SECONDS);
+            result = true;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return result;
+    }
 
+    /**
+     * function:删除缓存
+     * @param key 要删除的缓存键
+     * @return 是否删除成功
+     */
+    public boolean delete(final String key) {
+        try {
+            redisTemplate.delete(key);
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 
 }
