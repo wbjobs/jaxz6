@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ssm.dao.ProductImageMapper">
+
+    <!-- 显式 resultMap：列名(snake_case) 映射到字段(camelCase)，不依赖 mapUnderscoreToCamelCase 设置 -->
+    <resultMap id="ProductImageMap" type="ssm.entity.ProductImage">
+        <id property="id" column="id"/>
+        <result property="pid" column="pid"/>
+        <result property="imagePath" column="image_path"/>
+        <result property="sortNo" column="sort_no"/>
+        <result property="isMain" column="is_main"/>
+    </resultMap>
+
+    <select id="findImagesByPid" parameterType="String" resultMap="ProductImageMap">
+        select id, pid, image_path, sort_no, is_main
+        from product_image
+        where pid = #{pid}
+        order by is_main desc, sort_no asc
+    </select>
+
+    <select id="findImageById" parameterType="String" resultMap="ProductImageMap">
+        select id, pid, image_path, sort_no, is_main
+        from product_image
+        where id = #{id}
+    </select>
+
+    <select id="findFirstByPid" parameterType="String" resultMap="ProductImageMap">
+        select id, pid, image_path, sort_no, is_main
+        from product_image
+        where pid = #{pid}
+        order by sort_no asc
+        limit 1
+    </select>
+
+    <select id="countByPid" parameterType="String" resultType="int">
+        select count(*) from product_image where pid = #{pid}
+    </select>
+
+    <select id="findMaxSortNo" parameterType="String" resultType="int">
+        select ifnull(max(sort_no), -1) from product_image where pid = #{pid}
+    </select>
+
+    <insert id="addImage" parameterType="ssm.entity.ProductImage">
+        insert into product_image (id, pid, image_path, sort_no, is_main)
+        values (#{id}, #{pid}, #{imagePath}, #{sortNo}, #{isMain})
+    </insert>
+
+    <delete id="deleteImageById" parameterType="String">
+        delete from product_image where id = #{id}
+    </delete>
+
+    <update id="clearMainByPid" parameterType="String">
+        update product_image set is_main = 0 where pid = #{pid}
+    </update>
+
+    <update id="setMainById" parameterType="String">
+        update product_image set is_main = 1 where id = #{id}
+    </update>
+
+    <update id="updateSortNo">
+        update product_image set sort_no = #{sortNo} where id = #{id}
+    </update>
+
+    <!-- 写 product 表，做主图镜像 -->
+    <update id="updateProductMainImage">
+        update product set pimage = #{pimage} where pid = #{pid}
+    </update>
+</mapper>

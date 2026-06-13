@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -47,9 +48,40 @@ body {
 
 			<div style="margin: 0 auto; width: 950px;">
 				<div class="col-md-6">
-					<img style="opacity: 1; width: 400px; height: 350px;" title=""
-						class="medium"
-						src="${pageContext.request.contextPath}/${product.pimage}">
+					<div id="productCarousel" class="carousel slide" data-ride="carousel" style="width: 400px;">
+						<c:choose>
+							<c:when test="${not empty productImages}">
+								<ol class="carousel-indicators">
+									<c:forEach var="img" items="${productImages}" varStatus="vs">
+										<li data-target="#productCarousel" data-slide-to="${vs.index}" class="${vs.index == 0 ? 'active' : ''}"></li>
+									</c:forEach>
+								</ol>
+								<div class="carousel-inner" role="listbox">
+									<c:forEach var="img" items="${productImages}" varStatus="vs">
+										<div class="item ${vs.index == 0 ? 'active' : ''}">
+											<img src="${pageContext.request.contextPath}/${img.imagePath}" alt="${product.pname}">
+										</div>
+									</c:forEach>
+								</div>
+								<a class="left carousel-control" href="#productCarousel" role="button" data-slide="prev">
+									<span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>
+									<span class="sr-only">Previous</span>
+								</a>
+								<a class="right carousel-control" href="#productCarousel" role="button" data-slide="next">
+									<span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+									<span class="sr-only">Next</span>
+								</a>
+							</c:when>
+							<c:otherwise>
+								<%-- 没有多图记录时，回退到旧的单图 pimage --%>
+								<div class="carousel-inner" role="listbox">
+									<div class="item active">
+										<img src="${pageContext.request.contextPath}/${product.pimage}" alt="${product.pname}">
+									</div>
+								</div>
+							</c:otherwise>
+						</c:choose>
+					</div>
 				</div>
 
 				<div class="col-md-6">

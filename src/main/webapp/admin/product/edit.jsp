@@ -8,6 +8,7 @@
 		
 		<!-- 引入jquery -->
 		<script type="text/javascript" src="${pageContext.request.contextPath }/js/jquery-1.11.3.min.js"></script>
+		<script type="text/javascript" src="${pageContext.request.contextPath }/js/Sortable.min.js"></script>
 		
 		<script type="text/javascript">
 		
@@ -93,7 +94,13 @@
 						商品图片：
 					</td>
 					<td class="ta_01" bgColor="#ffffff" colspan="3">
-						<input type="file" name="upload" />
+						<div>
+							<input type="file" id="imgFile" />
+							<input type="button" value="上传图片" onclick="uploadImg()" class="button_ok"/>
+							<span id="imgTip" style="color:#999;margin-left:8px;"></span>
+						</div>
+						<ul id="imgList" style="list-style:none;padding:0;margin:10px 0 0 0;overflow:hidden;"></ul>
+						<div style="color:#999;font-size:12px;">提示：拖动缩略图可调整顺序，点“设为主图”指定主图。</div>
 					</td>
 				</tr>
 				<tr>
@@ -133,5 +140,108 @@
 				</tr>
 			</table>
 		</form>
+
+		<script type="text/javascript">
+			var ctx = "${pageContext.request.contextPath}";
+			var pid = "${product.pid}";
+			var sortable = null;
+
+			// 加载并渲染图片列表
+			function loadImages() {
+				$.getJSON(ctx + "/admin/productImages?pid=" + encodeURIComponent(pid), function (list) {
+					renderImages(list);
+				});
+			}
+
+			function renderImages(list) {
+				var html = "";
+				for (var i = 0; i < list.length; i++) {
+					var img = list[i];
+					var isMain = img.isMain == 1;
+					var border = isMain ? "2px solid #ef0101" : "2px solid #ccc";
+					html += '<li class="img-item" data-id="' + img.id + '"'
+						+ ' style="float:left;position:relative;width:96px;margin:0 8px 8px 0;padding:3px;border:' + border + ';text-align:center;cursor:move;background:#fff;">';
+					html += '<img src="' + ctx + '/' + img.imagePath + '" style="width:84px;height:84px;object-fit:cover;display:block;margin:0 auto;">';
+					if (isMain) {
+						html += '<span style="position:absolute;top:0;left:0;background:#ef0101;color:#fff;font-size:12px;padding:0 4px;">主图</span>';
+					}
+					html += '<div style="margin-top:3px;font-size:12px;">';
+					if (!isMain) {
+						html += '<a href="javascript:void(0);" onclick="setMain(\'' + img.id + '\')">设为主图</a> ';
+					}
+					html += '<a href="javascript:void(0);" onclick="delImg(\'' + img.id + '\')" style="color:#999;">删除</a>';
+					html += '</div></li>';
+				}
+				$("#imgList").html(html);
+				initSortable();
+			}
+
+			// 初始化拖拽排序（每次重渲染后重建，避免实例叠加）
+			function initSortable() {
+				var el = document.getElementById("imgList");
+				if (sortable) { sortable.destroy(); sortable = null; }
+				sortable = Sortable.create(el, {
+					animation: 150,
+					onEnd: saveOrder
+				});
+			}
+
+			function saveOrder() {
+				var ids = [];
+				$("#imgList .img-item").each(function () {
+					ids.push($(this).data("id"));
+				});
+				$.post(ctx + "/admin/reorderProductImages", { pid: pid, ids: ids.join(",") });
+			}
+
+			function uploadImg() {
+				var fileInput = document.getElementById("imgFile");
+				if (!fileInput.files || fileInput.files.length === 0) {
+					alert("请先选择图片");
+					return;
+				}
+				var fd = new FormData();
+				fd.append("pid", pid);
+				fd.append("file", fileInput.files[0]);
+				$("#imgTip").text("上传中...");
+				$.ajax({
+					url: ctx + "/admin/uploadProductImage",
+					type: "POST",
+					data: fd,
+					processData: false,
+					contentType: false,
+					dataType: "json",
+					success: function (res) {
+						if (res && res.success) {
+							$("#imgTip").text("上传成功");
+							fileInput.value = "";
+							loadImages();
+						} else {
+							$("#imgTip").text("上传失败：" + (res ? res.msg : ""));
+						}
+					},
+					error: function () {
+						$("#imgTip").text("上传失败");
+					}
+				});
+			}
+
+			function setMain(id) {
+				$.post(ctx + "/admin/setMainProductImage", { id: id }, function () {
+					loadImages();
+				}, "json");
+			}
+
+			function delImg(id) {
+				if (!confirm("确认删除这张图片？")) return;
+				$.post(ctx + "/admin/deleteProductImage", { id: id }, function () {
+					loadImages();
+				}, "json");
+			}
+
+			$(function () {
+				loadImages();
+			});
+		</script>
 	</body>
 </HTML>

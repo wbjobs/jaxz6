@@ -40,8 +40,12 @@ public class AdminUpdateProductController {
 //        //1、pid
 //        product.setPid(UUID.randomUUID().toString());
         
-        //2、pImage  ---已写死
-        product.setPimage("products/1/c_0033.jpg");
+        //2、pImage：保留数据库中已有的主图，避免编辑其它字段时把图片清掉
+        //（图片由编辑页的多图控件单独管理，主表单不再覆盖 pimage）
+        Product existing = service.findProductById(product.getPid());
+        if (existing != null) {
+            product.setPimage(existing.getPimage());
+        }
         //3、pDate //上架日期
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
         String pDate = format.format(new Date());

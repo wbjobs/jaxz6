@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import ssm.entity.Product;
 import ssm.service.AdminProductService;
+import ssm.service.ProductImageService;
 import ssm.utils.CommonsUtils;
 import ssm.vo.ProductVo;
 import sun.reflect.FieldInfo;
@@ -29,6 +30,9 @@ import java.util.*;
 public class AdminAddProductController {
     @Autowired
     AdminProductService service;
+
+    @Autowired
+    ProductImageService imageService;
 
     //添加商品
     @RequestMapping(value = "/adminAddProduct", method = RequestMethod.POST)
@@ -84,7 +88,12 @@ public class AdminAddProductController {
             //到此，product封装完毕！！！
 
             service.addProduct(product);
-            
+
+            // 单图上传的商品也建一条主图行，使其纳入多图体系（addImage 会把主图镜像写回 pimage）
+            if (product.getPimage() != null && !product.getPimage().isEmpty()) {
+                imageService.addImage(product.getPid(), product.getPimage());
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
         }

@@ -11,6 +11,7 @@ import ssm.entity.OrderItem;
 import ssm.entity.Product;
 import ssm.entity.User;
 import ssm.service.ProductService;
+import ssm.service.ProductImageService;
 import ssm.utils.CommonsUtils;
 import ssm.vo.Cart;
 import ssm.vo.CartItem;
@@ -30,7 +31,10 @@ public class ProductController {
     
     @Autowired
     ProductService service;
-    
+
+    @Autowired
+    ProductImageService imageService;
+
     // 实现分页获取商品列表
     @RequestMapping(value = "/productList", method = RequestMethod.GET)
     public String getProductList(HttpServletRequest request){
@@ -124,6 +128,8 @@ public class ProductController {
         Product product = service.findProductByPid(pid);
         
         request.setAttribute("product", product);
+        // 多图列表（主图在前）；为空时详情页会 fallback 到 product.pimage
+        request.setAttribute("productImages", imageService.listImages(pid));
         request.setAttribute("currentPage", currentPage);
         request.setAttribute("cid", cid);
 
