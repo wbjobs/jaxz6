@@ -61,6 +61,11 @@ public class Order implements Serializable {
         this.state = state;
     }
 
+    /** 派生只读：状态码对应的中文文案，供页面展示（如 ${order.stateLabel}）。 */
+    public String getStateLabel() {
+        return OrderStatus.labelOf(this.state);
+    }
+
     public String getAddress() {
         return address;
     }

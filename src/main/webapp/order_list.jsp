@@ -40,7 +40,7 @@ body {
 					<c:forEach items="${orderList}" var="order">
 						<tbody>
 						<tr class="success">
-							<th colspan="5">订单编号:${order.oid}&nbsp;&nbsp;${order.state==0?"未付款":"已付款"}</th>
+							<th colspan="5">订单编号:${order.oid}&nbsp;&nbsp;<span class="label <c:choose><c:when test="${order.state==0}">label-warning</c:when><c:when test="${order.state==1}">label-info</c:when><c:when test="${order.state==2}">label-primary</c:when><c:when test="${order.state==3}">label-success</c:when><c:when test="${order.state==4}">label-success</c:when><c:when test="${order.state==5}">label-default</c:when><c:when test="${order.state==6}">label-danger</c:when><c:otherwise>label-default</c:otherwise></c:choose>">${order.stateLabel}</span></th>
 						</tr>
 						<tr class="warning">
 							<th>图片</th>
