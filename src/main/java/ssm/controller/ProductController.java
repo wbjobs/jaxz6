@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import ssm.cache.RedisCache;
 import ssm.entity.Order;
 import ssm.entity.OrderItem;
 import ssm.entity.Product;
@@ -30,7 +31,9 @@ public class ProductController {
     
     @Autowired
     ProductService service;
-    
+    @Autowired
+    private RedisCache cache;
+
     // 实现分页获取商品列表
     @RequestMapping(value = "/productList", method = RequestMethod.GET)
     public String getProductList(HttpServletRequest request){
@@ -51,17 +54,25 @@ public class ProductController {
     // 加载有热门商品和最新商品的页面
     @RequestMapping(value = "/index", method = RequestMethod.GET)
     public String getIndex(HttpServletRequest request){
-        // 准备热门商品
-        List<ProductVo> hotProductList = service.findHotProductList();
-        //准备最新商品
-        List<ProductVo> newProductList = service.findNewProductList();
-        
+        // 准备热门商品：优先从Redis缓存读取，没有再查数据库并写入缓存
+        List<ProductVo> hotProductList = (List<ProductVo>) cache.get(RedisCache.KEY_HOT_PRODUCT_LIST);
+        if(hotProductList == null){
+            hotProductList = service.findHotProductList();
+            cache.set(RedisCache.KEY_HOT_PRODUCT_LIST, hotProductList, RedisCache.DEFAULT_EXPIRE_TIME);
+        }
+        //准备最新商品：优先从Redis缓存读取，没有再查数据库并写入缓存
+        List<ProductVo> newProductList = (List<ProductVo>) cache.get(RedisCache.KEY_NEW_PRODUCT_LIST);
+        if(newProductList == null){
+            newProductList = service.findNewProductList();
+            cache.set(RedisCache.KEY_NEW_PRODUCT_LIST, newProductList, RedisCache.DEFAULT_EXPIRE_TIME);
+        }
+
         // 此处能不能够准备分类数据呢？
         // 此处能不能使用切面编程？
         //准备分类数据
         //List<Category> categoryList = service.findAllCategory();
         //request.setAttribute("categoryList", categoryList);
-        
+
         request.setAttribute("hotProductList", hotProductList);
         request.setAttribute("newProductList", newProductList);
         return "/index";

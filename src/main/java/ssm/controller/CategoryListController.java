@@ -24,18 +24,17 @@ public class CategoryListController {
     @RequestMapping(value = "/categoryList",
             produces = {"text/html;charset=UTF-8"})
     public String getCategoryList(){
-//        //先从缓存当中查询，如果有，直接用，否者从数据库查询。
-//        String categoryListJson = (String) cache.get("categoryListJson");
-//        //判断categoryListJson是否为Null
-//        if(categoryListJson==null){
-//            System.out.println("缓存中没有数据 查询数据库.....");
+        //先从缓存当中查询，如果有，直接用，否则从数据库查询。
+        String categoryListJson = (String) cache.get(RedisCache.KEY_CATEGORY_LIST);
+        //判断categoryListJson是否为Null
+        if(categoryListJson == null){
+            //缓存中没有数据，查询数据库
             List<Category> categoryList = service.findAllCategory();
             Gson gson = new Gson();
-            String categoryListJson = gson.toJson(categoryList);
-//            cache.set("categoryListJson", categoryListJson);
-//        } else {
-//            System.out.println("查询缓存中.....");
-//        }
+            categoryListJson = gson.toJson(categoryList);
+            //写入缓存并设置过期时间，避免Redis内存无限增长
+            cache.set(RedisCache.KEY_CATEGORY_LIST, categoryListJson, RedisCache.DEFAULT_EXPIRE_TIME);
+        }
         return categoryListJson;
     }
 }
