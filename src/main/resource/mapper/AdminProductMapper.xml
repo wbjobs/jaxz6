@@ -14,8 +14,8 @@
     </select>
     <select id="addProduct" parameterType="Product"
             resultType="ssm.entity.Product">
-        insert into product values(#{pid},#{pname},#{market_price},
-        #{shop_price},#{pimage},#{pdate},#{is_hot},#{pdesc},#{pflag},#{cid})
+        insert into product(pid,pname,market_price,shop_price,pimage,pdate,is_hot,pdesc,pflag,cid,stock)
+        values(#{pid},#{pname},#{market_price},#{shop_price},#{pimage},#{pdate},#{is_hot},#{pdesc},#{pflag},#{cid},#{stock})
     </select>
     <select id="delProductById" parameterType="Product">
         delete from product where pid=#{pid}
@@ -35,7 +35,8 @@
             is_hot = #{is_hot},
             pdesc = #{pdesc},
             pflag = #{pflag},
-            cid = #{cid} 
+            stock = #{stock},
+            cid = #{cid}
         where pid = #{pid}
     </select>
     

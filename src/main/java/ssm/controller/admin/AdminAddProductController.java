@@ -70,6 +70,11 @@ public class AdminAddProductController {
                     map.put("pimage","upload/"+fileName);
                 }
             }
+            //库存兜底：表单未填写库存时默认 999，避免空值转 int 报错
+            Object stockVal = map.get("stock");
+            if (stockVal == null || stockVal.toString().trim().isEmpty()) {
+                map.put("stock", "999");
+            }
             // 通过BeanUtils将Map直接转成Product。
             BeanUtils.populate(product, map);
             //到此，product并没有封装完成

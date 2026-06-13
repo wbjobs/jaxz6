@@ -8,6 +8,7 @@ import ssm.entity.Category;
 import ssm.entity.Order;
 import ssm.entity.OrderItem;
 import ssm.entity.Product;
+import ssm.exception.OutOfStockException;
 import ssm.service.ProductService;
 import ssm.vo.PageBean;
 import ssm.vo.ProductVo;
@@ -131,6 +132,11 @@ public class ProductServiceImpl implements ProductService {
         mapper.addOrders(order);
         List<OrderItem> items = order.getOrderItems();
         for(OrderItem orderItem : items){
+            //原子扣减库存：库存不足（受影响行数为0）则抛异常回滚整笔事务，杜绝超卖
+            int rows = mapper.deductStock(orderItem.getProduct().getPid(), orderItem.getCount());
+            if(rows == 0){
+                throw new OutOfStockException("商品【" + orderItem.getProduct().getPname() + "】库存不足，下单失败");
+            }
             mapper.addOrderItem(orderItem);
         }
     }

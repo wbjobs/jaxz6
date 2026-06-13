@@ -10,6 +10,7 @@ import ssm.entity.Order;
 import ssm.entity.OrderItem;
 import ssm.entity.Product;
 import ssm.entity.User;
+import ssm.exception.OutOfStockException;
 import ssm.service.ProductService;
 import ssm.utils.CommonsUtils;
 import ssm.vo.Cart;
@@ -193,6 +194,14 @@ public class ProductController {
         //如果购物车中已经存在该商品----将现在买的数量与原有的数量进行相加操作
         Map<String, CartItem> cartItems = cart.getCartItems();
         
+        //加入购物车前校验库存：已在车中的数量 + 本次购买数量 不能超过库存
+        int existingNum = cartItems.containsKey(pid) ? cartItems.get(pid).getBuyNum() : 0;
+        if(existingNum + buyNum > productVo.getStock()){
+            request.setAttribute("errorMsg", "商品【" + productVo.getPname() + "】库存不足，当前库存 "
+                    + productVo.getStock() + " 件，购物车已有 " + existingNum + " 件，无法再加入 " + buyNum + " 件");
+            return "/cart";
+        }
+
         double newSubtotal = 0.0;
         if(cartItems.containsKey(pid)){
             //取出购买数量，再将新增的数量加到原来的购买数量中
@@ -294,7 +303,13 @@ public class ProductController {
         }
         //order对象封装完毕
         //传递数据到service层
-        service.submitOrder(order);
+        try {
+            service.submitOrder(order);
+        } catch (OutOfStockException e) {
+            //库存不足：事务已回滚，返回购物车并提示（购物车内容仍保留）
+            request.setAttribute("errorMsg", e.getMessage());
+            return "/cart";
+        }
         
         session.setAttribute("order", order);
         return "redirect:"+ request.getContextPath() +"/order_info.jsp";

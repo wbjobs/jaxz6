@@ -38,6 +38,8 @@ public interface ProductMapper {
 
     void addOrderItem(OrderItem orderItem);
 
+    int deductStock(@Param("pid") String pid, @Param("count") int count);
+
     void updateOrderAddr(Order order);
 
     List<Order> findAllOrdersByUid(@Param("uid") String uid);

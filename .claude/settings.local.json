@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn -o -q clean compile)",
+      "Bash(timeout 170 mvn clean compile -q)",
+      "Bash(echo \"EXIT=$PIPESTATUS[0]\")"
+    ]
+  }
+}

@@ -13,6 +13,7 @@ import java.io.UnsupportedEncodingException;
 import java.lang.reflect.InvocationTargetException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
 
 @Controller
@@ -25,7 +26,12 @@ public class AdminUpdateProductController {
     public String doAddProduct(HttpServletRequest request) throws UnsupportedEncodingException {
         request.setCharacterEncoding("UTF-8");
         //1获取数据
-        Map<String, String[]> properties = request.getParameterMap();
+        Map<String, String[]> properties = new HashMap<>(request.getParameterMap());
+        //库存兜底：未填写库存时默认 999，避免空值转 int 报错
+        String[] stockParam = properties.get("stock");
+        if (stockParam == null || stockParam.length == 0 || stockParam[0] == null || stockParam[0].trim().isEmpty()) {
+            properties.put("stock", new String[]{"999"});
+        }
         //2封装数据
         Product product = new Product();
         try {

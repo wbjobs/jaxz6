@@ -47,6 +47,10 @@
 		<!-- 引入header.jsp -->
 		<jsp:include page="/header.jsp"></jsp:include>
 
+		<c:if test="${!empty errorMsg}">
+			<div style="color:#ff0000; text-align:center; margin:10px 0; font-size:16px;">${errorMsg}</div>
+		</c:if>
+
 		<c:if test="${!empty cart.cartItems}">
 			<div class="container">
 				<div class="row">
