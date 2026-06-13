@@ -7,6 +7,7 @@ import ssm.entity.Product;
 import ssm.vo.ConditionVo;
 
 import java.util.List;
+import java.util.Map;
 
 public interface AdminProductMapper {
     public List<Product> findAllProduct();
@@ -26,4 +27,21 @@ public interface AdminProductMapper {
     List<Order> findAllOrders();
 
     List<OrderItem> finOrderInfoByOid(String oid);
+
+    // ========== 看板统计查询 ==========
+
+    /** 订单总数 */
+    int countTotalOrders();
+
+    /** 总营收 */
+    Double sumTotalRevenue();
+
+    /** 各状态订单数：state=0 未付款，state=1 已付款 */
+    List<Map<String, Object>> countOrdersByState();
+
+    /** 热销商品 Top10（按销量降序） */
+    List<Map<String, Object>> findTop10HotProducts();
+
+    /** 最近 10 条订单 */
+    List<Order> findRecentOrders();
 }

@@ -75,4 +75,37 @@
         from orderitem i, product p
         where i.pid = p.pid and oid = #{oid}
     </select>
+
+    <!-- ========== 看板统计查询 ========== -->
+
+    <!-- 订单总数 -->
+    <select id="countTotalOrders" resultType="int">
+        SELECT COUNT(*) FROM orders
+    </select>
+
+    <!-- 总营收 -->
+    <select id="sumTotalRevenue" resultType="java.lang.Double">
+        SELECT COALESCE(SUM(total), 0) FROM orders
+    </select>
+
+    <!-- 各状态订单数 -->
+    <select id="countOrdersByState" resultType="java.util.HashMap">
+        SELECT state, COUNT(*) AS cnt FROM orders GROUP BY state
+    </select>
+
+    <!-- 热销商品 Top10（按销量降序） -->
+    <select id="findTop10HotProducts" resultType="java.util.HashMap">
+        SELECT p.pname, SUM(i.count) AS total_count
+        FROM orderitem i
+        INNER JOIN product p ON i.pid = p.pid
+        GROUP BY i.pid, p.pname
+        ORDER BY total_count DESC
+        LIMIT 10
+    </select>
+
+    <!-- 最近 10 条订单 -->
+    <select id="findRecentOrders" resultType="ssm.entity.Order">
+        SELECT * FROM orders ORDER BY ordertime DESC LIMIT 10
+    </select>
+
 </mapper>

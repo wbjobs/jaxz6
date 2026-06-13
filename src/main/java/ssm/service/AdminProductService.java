@@ -7,10 +7,11 @@ import ssm.entity.Product;
 import ssm.vo.ConditionVo;
 
 import java.util.List;
+import java.util.Map;
 
 public interface AdminProductService {
     public List<Product> findAllProduct();
-    
+
     public List<Category> findAllCategory();
 
     public void addProduct(Product product);
@@ -26,4 +27,16 @@ public interface AdminProductService {
     List<Order> findAllOrders();
 
     List<OrderItem> finOrderInfoByOid(String oid);
+
+    // ========== 看板统计 ==========
+
+    int countTotalOrders();
+
+    Double sumTotalRevenue();
+
+    List<Map<String, Object>> countOrdersByState();
+
+    List<Map<String, Object>> findTop10HotProducts();
+
+    List<Order> findRecentOrders();
 }

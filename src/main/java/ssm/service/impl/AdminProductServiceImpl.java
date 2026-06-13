@@ -11,12 +11,13 @@ import ssm.service.AdminProductService;
 import ssm.vo.ConditionVo;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class AdminProductServiceImpl implements AdminProductService {
     @Autowired
     AdminProductMapper mapper;
-    
+
     @Override
     public List<Product> findAllProduct() {
         return mapper.findAllProduct();
@@ -60,5 +61,32 @@ public class AdminProductServiceImpl implements AdminProductService {
     @Override
     public List<OrderItem> finOrderInfoByOid(String oid) {
         return mapper.finOrderInfoByOid(oid);
+    }
+
+    // ========== 看板统计 ==========
+
+    @Override
+    public int countTotalOrders() {
+        return mapper.countTotalOrders();
+    }
+
+    @Override
+    public Double sumTotalRevenue() {
+        return mapper.sumTotalRevenue();
+    }
+
+    @Override
+    public List<Map<String, Object>> countOrdersByState() {
+        return mapper.countOrdersByState();
+    }
+
+    @Override
+    public List<Map<String, Object>> findTop10HotProducts() {
+        return mapper.findTop10HotProducts();
+    }
+
+    @Override
+    public List<Order> findRecentOrders() {
+        return mapper.findRecentOrders();
     }
 }
