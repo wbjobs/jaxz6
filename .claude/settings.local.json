@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find . -path ./target -prune -o -name *.xml -path *apper* -print)",
+      "Bash(mvn -v)",
+      "Bash(mvn -q clean compile)",
+      "Bash(mvn clean:*)"
+    ]
+  }
+}

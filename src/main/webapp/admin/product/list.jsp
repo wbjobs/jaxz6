@@ -46,6 +46,7 @@
 					</c:forEach>
 				</select>&nbsp;&nbsp;
 		<input type="submit" value="搜索">
+			<input type="button" value="导出Excel" onclick="this.form.action='${pageContext.request.contextPath}/adminExportProductList';this.form.submit();this.form.action='${pageContext.request.contextPath}/adminSearchProductList';">
 		
 		<br/>
 	

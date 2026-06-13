@@ -251,7 +251,19 @@
         <version>1.0.8</version>
     </dependency>
     <!--mybatis 数据访问层 end -->
-    
+
+    <!-- Apache POI Excel 导出 (3.17 是兼容 JDK 1.7 的最后一个版本，4.x 起需要 JDK 1.8) -->
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi</artifactId>
+      <version>3.17</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>3.17</version>
+    </dependency>
+
     <!-- 本地工具包 -->
     <dependency>
     <groupId>com.jacky.ssm</groupId>

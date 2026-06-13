@@ -23,7 +23,12 @@
 				});
 				
 			});
-			
+
+			//导出订单列表为 Excel
+			function exportOrder(){
+				window.location.href = "${pageContext.request.contextPath}/adminExportOrderList";
+			}
+
 			//点击按钮查询某个订单的详情
 			function findOrderInfoByOid(oid){
 				//清理上一次显示的内容覆盖
@@ -78,6 +83,7 @@
 					<tr>
 						<td class="ta_01" align="center" bgColor="#afd1f3">
 							<strong>订单列表</strong>
+							<button type="button" onclick="exportOrder()" style="float:right;">导出Excel</button>
 						</TD>
 					</tr>
 					
