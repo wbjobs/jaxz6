@@ -1,15 +1,17 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>会员登录</title>
+<title>商品详情</title>
 <link rel="stylesheet" href="css/bootstrap.min.css" type="text/css" />
 <script src="js/jquery-1.11.3.min.js" type="text/javascript"></script>
 <script src="js/bootstrap.min.js" type="text/javascript"></script>
 <!-- 引入自定义css文件 style.css -->
 <link rel="stylesheet" href="css/style.css" type="text/css" />
+<link rel="stylesheet" href="css/product-image.css" type="text/css" />
 
 <style>
 body {
@@ -22,15 +24,32 @@ body {
 	height: 300px;
 }
 </style>
-	
+
 <script type="text/javascript">
 	function addCart() {
 		//获得购买的商品的数量
 		var buyNum = $("#buyNum").val();
 		location.href = "${pageContext.request.contextPath}/addProductToCart?pid=${product.pid}&buyNum="+buyNum;
-		
+
     }
-</script>	
+
+	$(function(){
+		// 点击缩略图切换轮播图
+		$(".carousel-thumbs .thumb-item").on("click", function(){
+			var index = $(this).index();
+			$("#productCarousel").carousel(index);
+			$(".carousel-thumbs .thumb-item").removeClass("active");
+			$(this).addClass("active");
+		});
+
+		// 轮播切换时同步缩略图高亮
+		$("#productCarousel").on("slid.bs.carousel", function(){
+			var activeIndex = $(this).find(".item.active").index();
+			$(".carousel-thumbs .thumb-item").removeClass("active");
+			$(".carousel-thumbs .thumb-item").eq(activeIndex).addClass("active");
+		});
+	});
+</script>
 </head>
 
 <body>
@@ -47,9 +66,57 @@ body {
 
 			<div style="margin: 0 auto; width: 950px;">
 				<div class="col-md-6">
-					<img style="opacity: 1; width: 400px; height: 350px;" title=""
-						class="medium"
-						src="${pageContext.request.contextPath}/${product.pimage}">
+					<c:choose>
+						<%-- 有多图：显示轮播图 --%>
+						<c:when test="${not empty productImageList && productImageList.size() > 1}">
+							<div class="product-carousel">
+								<div id="productCarousel" class="carousel slide" data-ride="carousel">
+									<!-- 指示器 -->
+									<ol class="carousel-indicators">
+										<c:forEach items="${productImageList}" var="img" varStatus="status">
+											<li data-target="#productCarousel" data-slide-to="${status.index}"
+												${status.first ? 'class="active"' : ''}></li>
+										</c:forEach>
+									</ol>
+
+									<!-- 轮播图片 -->
+									<div class="carousel-inner" role="listbox">
+										<c:forEach items="${productImageList}" var="img" varStatus="status">
+											<div class="item ${status.first ? 'active' : ''}">
+												<img src="${pageContext.request.contextPath}/${img.image_path}"
+													alt="商品图片${status.index + 1}">
+											</div>
+										</c:forEach>
+									</div>
+
+									<!-- 左右控制按钮 -->
+									<a class="left carousel-control" href="#productCarousel" role="button" data-slide="prev">
+										<span class="glyphicon glyphicon-chevron-left"></span>
+									</a>
+									<a class="right carousel-control" href="#productCarousel" role="button" data-slide="next">
+										<span class="glyphicon glyphicon-chevron-right"></span>
+									</a>
+								</div>
+
+								<!-- 缩略图导航 -->
+								<div class="carousel-thumbs">
+									<c:forEach items="${productImageList}" var="img" varStatus="status">
+										<div class="thumb-item ${status.first ? 'active' : ''}">
+											<img src="${pageContext.request.contextPath}/${img.image_path}"
+												alt="缩略图${status.index + 1}">
+										</div>
+									</c:forEach>
+								</div>
+							</div>
+						</c:when>
+
+						<%-- 只有一张新表图片或多图列表为空但有pimage：显示单图 --%>
+						<c:otherwise>
+							<img style="opacity: 1; width: 400px; height: 350px;" title=""
+								class="medium"
+								src="${pageContext.request.contextPath}/${product.pimage}">
+						</c:otherwise>
+					</c:choose>
 				</div>
 
 				<div class="col-md-6">

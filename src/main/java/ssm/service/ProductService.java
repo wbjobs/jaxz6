@@ -5,6 +5,7 @@ import ssm.entity.Category;
 import ssm.entity.Order;
 import ssm.entity.OrderItem;
 import ssm.entity.Product;
+import ssm.entity.ProductImage;
 import ssm.vo.PageBean;
 import ssm.vo.ProductVo;
 
@@ -35,4 +36,9 @@ public interface ProductService {
     List<Order> findAllOrders(String uid);
 
     List<OrderItem> findAllOrderItemByOid(String oid);
+
+    /**
+     * 根据商品ID查询所有图片
+     */
+    List<ProductImage> findImagesByPid(String pid);
 }

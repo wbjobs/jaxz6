@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import ssm.entity.Order;
 import ssm.entity.OrderItem;
 import ssm.entity.Product;
+import ssm.entity.ProductImage;
 import ssm.entity.User;
 import ssm.service.ProductService;
 import ssm.utils.CommonsUtils;
@@ -122,10 +123,14 @@ public class ProductController {
         
         //根据pid得到商品信息
         Product product = service.findProductByPid(pid);
-        
+
         request.setAttribute("product", product);
         request.setAttribute("currentPage", currentPage);
         request.setAttribute("cid", cid);
+
+        // 查询商品图片列表
+        List<ProductImage> productImageList = service.findImagesByPid(pid);
+        request.setAttribute("productImageList", productImageList);
 
         //接下来是将获得客户端带来的cookie,将当前的pid加入到cookie中，
         //产生新的cookies,再发送到客户端。

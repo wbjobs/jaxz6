@@ -1,0 +1,144 @@
+/* 多图上传预览样式 */
+.image-upload-area {
+    padding: 10px;
+    border: 2px dashed #ccc;
+    border-radius: 5px;
+    background: #fafafa;
+    min-height: 80px;
+    margin-top: 5px;
+}
+
+.image-preview-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.image-preview-item {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: move;
+    background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.image-preview-item:hover {
+    border-color: #337ab7;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.image-preview-item.primary-image {
+    border-color: #e74c3c;
+    border-width: 3px;
+}
+
+.image-preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.image-preview-item .primary-badge {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    background: #e74c3c;
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 2px;
+}
+
+.image-preview-item .delete-btn {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 20px;
+    height: 20px;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+    display: none;
+}
+
+.image-preview-item:hover .delete-btn {
+    display: block;
+}
+
+.image-preview-item .sort-handle {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    background: rgba(0,0,0,0.5);
+    color: #fff;
+    padding: 2px 5px;
+    font-size: 10px;
+    border-radius: 2px;
+    cursor: move;
+}
+
+/* 拖拽时的样式 */
+.sortable-drag-over {
+    border-color: #337ab7 !important;
+    border-style: dashed !important;
+}
+
+/* 轮播图缩略图导航 */
+.carousel-thumbs {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.carousel-thumbs .thumb-item {
+    width: 60px;
+    height: 60px;
+    border: 2px solid #ddd;
+    border-radius: 3px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.carousel-thumbs .thumb-item:hover,
+.carousel-thumbs .thumb-item.active {
+    border-color: #337ab7;
+}
+
+.carousel-thumbs .thumb-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 商品详情页轮播图 */
+.product-carousel {
+    width: 400px;
+    margin: 0 auto;
+}
+
+.product-carousel .carousel-inner .item img {
+    width: 400px;
+    height: 350px;
+    object-fit: cover;
+}
+
+.product-carousel .carousel-control {
+    width: 30px;
+    background: rgba(0,0,0,0.3);
+}

@@ -3,11 +3,13 @@ package ssm.service.impl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ssm.dao.ProductImageMapper;
 import ssm.dao.ProductMapper;
 import ssm.entity.Category;
 import ssm.entity.Order;
 import ssm.entity.OrderItem;
 import ssm.entity.Product;
+import ssm.entity.ProductImage;
 import ssm.service.ProductService;
 import ssm.vo.PageBean;
 import ssm.vo.ProductVo;
@@ -19,6 +21,9 @@ import java.util.List;
 public class ProductServiceImpl implements ProductService {
     @Autowired
     ProductMapper mapper;
+
+    @Autowired
+    ProductImageMapper productImageMapper;
     @Override
     public List<Product> findAllProduct() {
 
@@ -150,5 +155,10 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<OrderItem> findAllOrderItemByOid(String oid) {
         return mapper.findAllOrderItemByOid(oid);
+    }
+
+    @Override
+    public List<ProductImage> findImagesByPid(String pid) {
+        return productImageMapper.findImagesByPid(pid);
     }
 }

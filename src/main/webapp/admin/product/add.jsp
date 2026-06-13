@@ -5,7 +5,9 @@
 		<meta http-equiv="Content-Language" content="zh-cn">
 		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 		<LINK href="${pageContext.request.contextPath}/css/Style1.css" type="text/css" rel="stylesheet">
+		<link href="${pageContext.request.contextPath}/css/product-image.css" type="text/css" rel="stylesheet">
         <script type="text/javascript" src="${pageContext.request.contextPath}/js/jquery-1.11.3.min.js"></script>
+        <script type="text/javascript" src="${pageContext.request.contextPath}/js/SimpleSortable.js"></script>
         <script type="text/javascript">
             $(function(){
                 //使用Ajax实现查询分类
@@ -20,12 +22,66 @@
                     },
                     "json"
                 );
+
+                // 多图片上传预览
+                var imageCounter = 0;
+                $("#uploadFiles").on("change", function(){
+                    var files = this.files;
+                    for(var i=0; i<files.length; i++){
+                        var file = files[i];
+                        if(!file.type.match('image.*')) continue;
+                        var reader = new FileReader();
+                        reader.onload = (function(f){
+                            return function(e){
+                                imageCounter++;
+                                var html = '<li class="image-preview-item" data-temp-id="temp_'+imageCounter+'">'
+                                    + '<img src="'+e.target.result+'" alt="预览">'
+                                    + '<span class="primary-badge" style="display:none;">主图</span>'
+                                    + '<button type="button" class="delete-btn" onclick="removeImage(this)">&times;</button>'
+                                    + '<span class="sort-handle">拖拽</span>'
+                                    + '<input type="hidden" name="tempImageName" value="'+f.name+'">'
+                                    + '</li>';
+                                $("#imagePreviewList").append(html);
+                                updatePrimaryBadge();
+                                // 刷新排序
+                                if(window.sortable) window.sortable.refresh();
+                            };
+                        })(file);
+                        reader.readAsDataURL(file);
+                    }
+                    // 清空input以便重新选择相同文件
+                    this.value = '';
+                });
+
+                // 初始化拖拽排序
+                window.sortable = new SimpleSortable({
+                    el: '#imagePreviewList',
+                    onSort: function(){
+                        updatePrimaryBadge();
+                    }
+                });
             });
+
+            // 移除图片
+            function removeImage(btn){
+                $(btn).closest('.image-preview-item').remove();
+                updatePrimaryBadge();
+            }
+
+            // 更新主图标记（第一张为主图）
+            function updatePrimaryBadge(){
+                $(".image-preview-item .primary-badge").hide();
+                $(".image-preview-item").removeClass("primary-image");
+                var first = $(".image-preview-item:first");
+                if(first.length > 0){
+                    first.find(".primary-badge").show();
+                    first.addClass("primary-image");
+                }
+            }
         </script>
     </HEAD>
-	
+
 	<body>
-		<!--  -->
 		<form id="userAction_save_do" name="Form1" action="${pageContext.request.contextPath}/adminAddProduct" method="post" enctype="multipart/form-data">
 			&nbsp;
 			<table cellSpacing="1" cellPadding="5" width="100%" align="center" bgColor="#eeeeee" style="border: 1px solid #8ba7e3" border="0">
@@ -73,7 +129,11 @@
 						商品图片：
 					</td>
 					<td class="ta_01" bgColor="#ffffff" colspan="3">
-						<input type="file" name="upload" />
+						<input type="file" id="uploadFiles" name="uploads" multiple="multiple" accept="image/*" />
+						<div class="image-upload-area">
+							<ul id="imagePreviewList" class="image-preview-list"></ul>
+						</div>
+						<div style="color:#999;font-size:12px;margin-top:3px;">支持选择多张图片，拖拽排序，第一张为主图</div>
 					</td>
 				</tr>
 				<tr>
@@ -82,10 +142,6 @@
 					</td>
 					<td class="ta_01" bgColor="#ffffff" colspan="3">
 						<select id="cid" name="cid">
-							<%--<c:forEach items="${categoryList }" var="category">--%>
-								<%--<option value="${category.cid}">${category.cname }</option>--%>
-							<%--</c:forEach>--%>
-							<%----%>
 						</select>
 					</td>
 				</tr>

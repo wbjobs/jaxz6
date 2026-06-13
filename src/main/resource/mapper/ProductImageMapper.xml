@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ssm.dao.ProductImageMapper">
+
+    <select id="findImagesByPid" parameterType="String"
+            resultType="ssm.entity.ProductImage">
+        SELECT id, pid, image_path, sort_order, is_primary
+        FROM product_image
+        WHERE pid = #{pid}
+        ORDER BY sort_order ASC
+    </select>
+
+    <insert id="addImage" parameterType="ssm.entity.ProductImage"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product_image (pid, image_path, sort_order, is_primary)
+        VALUES (#{pid}, #{image_path}, #{sort_order}, #{is_primary})
+    </insert>
+
+    <delete id="deleteImagesByPid" parameterType="String">
+        DELETE FROM product_image WHERE pid = #{pid}
+    </delete>
+
+    <delete id="deleteImageById" parameterType="int">
+        DELETE FROM product_image WHERE id = #{id}
+    </delete>
+
+    <update id="updateImage" parameterType="ssm.entity.ProductImage">
+        UPDATE product_image
+        SET sort_order = #{sort_order}, is_primary = #{is_primary}
+        WHERE id = #{id}
+    </update>
+
+</mapper>
