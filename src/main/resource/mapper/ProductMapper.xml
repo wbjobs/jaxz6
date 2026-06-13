@@ -117,4 +117,8 @@
         from orderitem i, product p
         where i.pid = p.pid and i.oid = #{oid}
     </select>
-</mapper>    
+    <update id="decreaseStock">
+        update product set stock = stock - #{count}
+        where pid = #{pid} and stock >= #{count}
+    </update>
+</mapper>

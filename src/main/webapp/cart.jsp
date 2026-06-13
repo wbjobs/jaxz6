@@ -47,6 +47,13 @@
 		<!-- 引入header.jsp -->
 		<jsp:include page="/header.jsp"></jsp:include>
 
+		<c:if test="${!empty orderError}">
+			<div style="margin:10px auto; padding:10px; background-color:#ffe0e0; border:1px solid #ff6666; color:#cc0000; text-align:center; width:950px;">
+				${orderError}
+				<% session.removeAttribute("orderError"); %>
+			</div>
+		</c:if>
+
 		<c:if test="${!empty cart.cartItems}">
 			<div class="container">
 				<div class="row">

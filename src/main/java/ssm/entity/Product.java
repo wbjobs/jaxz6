@@ -13,8 +13,9 @@ public class Product implements Serializable {
 	  `is_hot` int(11) DEFAULT NULL,
 	  `pdesc` varchar(255) DEFAULT NULL,
 	  `pflag` int(11) DEFAULT NULL,
-	  `cid` varchar(32) DEFAULT NULL*/
-	
+	  `cid` varchar(32) DEFAULT NULL,
+	  `stock` int(11) DEFAULT 999*/
+
 	private String pid;
 	private String pname;
 	private double market_price;
@@ -25,6 +26,7 @@ public class Product implements Serializable {
 	private String pdesc;
 	private int pflag;
 	private String cid;
+	private int stock;
 	
 	public String getPid() {
 		return pid;
@@ -86,6 +88,12 @@ public class Product implements Serializable {
 	public void setCid(String cid) {
 		this.cid = cid;
 	}
+	public int getStock() {
+		return stock;
+	}
+	public void setStock(int stock) {
+		this.stock = stock;
+	}
 
 	@Override
 	public String toString() {
@@ -100,6 +108,7 @@ public class Product implements Serializable {
 				", pdesc='" + pdesc + '\'' +
 				", pflag=" + pflag +
 				", cid='" + cid + '\'' +
+				", stock=" + stock +
 				'}';
 	}
 }

@@ -72,11 +72,12 @@
 							<tr
 								style="FONT-WEIGHT: bold; FONT-SIZE: 12pt; HEIGHT: 25px; BACKGROUND-COLOR: #afd1f3">
 
-								<td align="center" width="18%">序号</td>
-								<td align="center" width="17%">商品图片</td>
-								<td align="center" width="17%">商品名称</td>
-								<td align="center" width="17%">商品价格</td>
-								<td align="center" width="17%">是否热门</td>
+								<td align="center" width="14%">序号</td>
+								<td align="center" width="14%">商品图片</td>
+								<td align="center" width="14%">商品名称</td>
+								<td align="center" width="14%">商品价格</td>
+								<td align="center" width="10%">库存</td>
+								<td align="center" width="14%">是否热门</td>
 								<td width="7%" align="center">编辑</td>
 								<td width="7%" align="center">删除</td>
 							</tr>
@@ -96,7 +97,9 @@
 									<td style="CURSOR: hand; HEIGHT: 22px" align="center"
 										width="17%">${pro.shop_price }</td>
 									<td style="CURSOR: hand; HEIGHT: 22px" align="center"
-										width="17%">${pro.is_hot==1?"是":"否" }</td>
+										width="10%">${pro.stock }</td>
+									<td style="CURSOR: hand; HEIGHT: 22px" align="center"
+										width="14%">${pro.is_hot==1?"是":"否" }</td>
 									<td align="center" style="HEIGHT: 22px"><a
 										href="${ pageContext.request.contextPath }/adminUpdateProductUI?pid=${pro.pid}">
 											<img

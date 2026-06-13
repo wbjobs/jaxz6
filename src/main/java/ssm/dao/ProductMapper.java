@@ -43,4 +43,6 @@ public interface ProductMapper {
     List<Order> findAllOrdersByUid(@Param("uid") String uid);
 
     List<OrderItem> findAllOrderItemByOid(String oid);
+
+    int decreaseStock(@Param("pid") String pid, @Param("count") int count);
 }

@@ -90,6 +90,16 @@
 				</tr>
 				<tr>
 					<td width="18%" align="center" bgColor="#f5fafe" class="ta_01">
+						库存数量：
+					</td>
+					<td class="ta_01" bgColor="#ffffff">
+						<input type="text" name="stock" value="${product.stock }" class="bg"/>
+					</td>
+					<td class="ta_01" bgColor="#ffffff" colspan="2">
+					</td>
+				</tr>
+				<tr>
+					<td width="18%" align="center" bgColor="#f5fafe" class="ta_01">
 						商品图片：
 					</td>
 					<td class="ta_01" bgColor="#ffffff" colspan="3">

@@ -175,6 +175,22 @@ public class ProductController {
         // 封装CartItem
         //--根据pid查询商品
         ProductVo productVo = service.findProductVoByPid(pid);
+
+        // 校验库存：计算购物车中已有的数量
+        Cart cart = (Cart) session.getAttribute("cart");
+        if(cart==null){
+            cart = new Cart();
+        }
+        int existNum = 0;
+        if(cart.getCartItems().containsKey(pid)){
+            existNum = cart.getCartItems().get(pid).getBuyNum();
+        }
+        if(existNum + buyNum > productVo.getStock()){
+            // 库存不足，提示错误
+            session.setAttribute("cartError", "库存不足！当前库存：" + productVo.getStock() + "，购物车已有：" + existNum);
+            return "redirect:/productInfo?pid=" + pid;
+        }
+
         //--计算小计 subTotal
         double subTotal = productVo.getShop_price() * buyNum;
         //--开始封装
@@ -182,17 +198,13 @@ public class ProductController {
         item.setProductVo(productVo);
         item.setBuyNum(buyNum);
         item.setSubTotal(subTotal);
-        
+
         //获取购物车，首先判断session中有没有购物车
-        Cart cart = (Cart) session.getAttribute("cart");
-        if(cart==null){
-            cart = new Cart();
-        }
         //将购物项放到车中---key是pid
         //先判断购物车中是否已将包含此购物项了 ----- 判断key是否已经存在
         //如果购物车中已经存在该商品----将现在买的数量与原有的数量进行相加操作
         Map<String, CartItem> cartItems = cart.getCartItems();
-        
+
         double newSubtotal = 0.0;
         if(cartItems.containsKey(pid)){
             //取出购买数量，再将新增的数量加到原来的购买数量中
@@ -211,7 +223,7 @@ public class ProductController {
         //计算总计
         double total = cart.getTotal() + newSubtotal;
         cart.setTotal(total);
-        
+
         session.setAttribute("cart", cart);
         return "redirect:/cart.jsp";
     }
@@ -294,8 +306,13 @@ public class ProductController {
         }
         //order对象封装完毕
         //传递数据到service层
-        service.submitOrder(order);
-        
+        try {
+            service.submitOrder(order);
+        } catch (RuntimeException e) {
+            session.setAttribute("orderError", e.getMessage());
+            return "redirect:/cart.jsp";
+        }
+
         session.setAttribute("order", order);
         return "redirect:"+ request.getContextPath() +"/order_info.jsp";
     }

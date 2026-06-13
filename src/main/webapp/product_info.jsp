@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -27,8 +28,17 @@ body {
 	function addCart() {
 		//获得购买的商品的数量
 		var buyNum = $("#buyNum").val();
+		var stock = ${product.stock};
+		if(parseInt(buyNum) > stock){
+			alert("库存不足！当前库存：" + stock);
+			return;
+		}
+		if(parseInt(buyNum) <= 0){
+			alert("购买数量必须大于0");
+			return;
+		}
 		location.href = "${pageContext.request.contextPath}/addProductToCart?pid=${product.pid}&buyNum="+buyNum;
-		
+
     }
 </script>	
 </head>
@@ -67,6 +77,10 @@ body {
 					</div>
 
 					<div style="margin: 10px 0 10px 0;">
+						库存: <strong style="color: #3366cc;">${product.stock}</strong> 件
+					</div>
+
+					<div style="margin: 10px 0 10px 0;">
 						促销: <a target="_blank" title="限时抢购 (2014-07-30 ~ 2015-01-01)"
 							style="background-color: #f07373;">限时抢购</a>
 					</div>
@@ -80,6 +94,13 @@ body {
 							购买数量: <input id="buyNum" name="buyNum" value="1"
 								maxlength="4" size="10" type="text">
 						</div>
+
+						<c:if test="${!empty cartError}">
+							<div style="margin: 10px 0; padding: 8px; background-color: #ffe0e0; border: 1px solid #ff6666; color: #cc0000;">
+								${cartError}
+								<% session.removeAttribute("cartError"); %>
+							</div>
+						</c:if>
 
 						<div style="margin: 20px 0 10px 0;; text-align: center;">
 							<a href="javascript:void(0);" onclick="addCart()">

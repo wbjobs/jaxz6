@@ -15,7 +15,7 @@
     <select id="addProduct" parameterType="Product"
             resultType="ssm.entity.Product">
         insert into product values(#{pid},#{pname},#{market_price},
-        #{shop_price},#{pimage},#{pdate},#{is_hot},#{pdesc},#{pflag},#{cid})
+        #{shop_price},#{pimage},#{pdate},#{is_hot},#{pdesc},#{pflag},#{cid},#{stock})
     </select>
     <select id="delProductById" parameterType="Product">
         delete from product where pid=#{pid}
@@ -26,7 +26,7 @@
     </select>
     <!-- 此处能不能用动态sql ??????-->
     <select id="updateProduct" parameterType="Product">
-        update product set 
+        update product set
             pname = #{pname},
             market_price = #{market_price},
             shop_price = #{shop_price},
@@ -35,7 +35,8 @@
             is_hot = #{is_hot},
             pdesc = #{pdesc},
             pflag = #{pflag},
-            cid = #{cid} 
+            cid = #{cid},
+            stock = #{stock}
         where pid = #{pid}
     </select>
     

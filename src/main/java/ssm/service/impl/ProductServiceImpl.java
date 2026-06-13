@@ -132,6 +132,11 @@ public class ProductServiceImpl implements ProductService {
         List<OrderItem> items = order.getOrderItems();
         for(OrderItem orderItem : items){
             mapper.addOrderItem(orderItem);
+            // 原子扣库存，库存不足则回滚整个事务
+            int affected = mapper.decreaseStock(orderItem.getProduct().getPid(), orderItem.getCount());
+            if (affected == 0) {
+                throw new RuntimeException("商品 [" + orderItem.getProduct().getPname() + "] 库存不足，下单失败");
+            }
         }
     }
 
