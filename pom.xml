@@ -252,6 +252,18 @@
     </dependency>
     <!--mybatis 数据访问层 end -->
     
+    <!-- Apache POI Excel导出 -->
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi</artifactId>
+      <version>3.17</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>3.17</version>
+    </dependency>
+
     <!-- 本地工具包 -->
     <dependency>
     <groupId>com.jacky.ssm</groupId>

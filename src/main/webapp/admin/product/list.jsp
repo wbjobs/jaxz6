@@ -21,6 +21,21 @@
 					location.href = "${pageContext.request.contextPath}/adminDelProduct?pid="+pid;
 				}
 			}
+
+			function exportProduct(){
+				var pname = $("input[name='pname']").val();
+				var isHot = $("#isHot").val();
+				var cid = $("#cid").val();
+				var url = "${pageContext.request.contextPath}/adminExportProduct";
+				var params = [];
+				if(pname) params.push("pname=" + encodeURIComponent(pname));
+				if(isHot) params.push("isHot=" + encodeURIComponent(isHot));
+				if(cid) params.push("cid=" + encodeURIComponent(cid));
+				if(params.length > 0){
+					url += "?" + params.join("&");
+				}
+				window.location.href = url;
+			}
 			
 			$(function(){
 				$("#isHot option[value='${condition.isHot}']").prop("selected",true);
@@ -61,6 +76,9 @@
 						<button type="button" id="add" name="add" value="添加"
 							class="button_add" onclick="addProduct()">
 							添加</button>
+						<button type="button" id="exportBtn" name="exportBtn" value="导出Excel"
+							class="button_add" onclick="exportProduct()" style="margin-left:10px;">
+							导出Excel</button>
 
 					</td>
 				</tr>

@@ -80,6 +80,13 @@
 							<strong>订单列表</strong>
 						</TD>
 					</tr>
+					<tr>
+						<td class="ta_01" align="right">
+							<button type="button" value="导出Excel"
+								class="button_add" onclick="window.location.href='${pageContext.request.contextPath}/adminExportOrder'" style="margin-right:10px;">
+								导出Excel</button>
+						</td>
+					</tr>
 					
 					<tr>
 						<td class="ta_01" align="center" bgColor="#f5fafe">
