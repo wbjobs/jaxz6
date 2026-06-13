@@ -7,6 +7,7 @@ import ssm.entity.Product;
 import ssm.vo.ConditionVo;
 
 import java.util.List;
+import java.util.Map;
 
 public interface AdminProductService {
     public List<Product> findAllProduct();
@@ -26,4 +27,15 @@ public interface AdminProductService {
     List<Order> findAllOrders();
 
     List<OrderItem> finOrderInfoByOid(String oid);
+
+    // ===== 后台数据看板聚合查询 =====
+    Long countAllOrders();
+
+    Double sumPaidRevenue();
+
+    List<Map<String, Object>> countOrdersByStatus();
+
+    List<Map<String, Object>> findHotProducts();
+
+    List<Order> findRecentOrders();
 }

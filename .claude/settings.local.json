@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find E:/claudeCoding/my-worktrees/jaxz6-5/opus-bench-jaxz6-5-opus-20260613-214630 -maxdepth 2 -type f \\\\\\(-name pom.xml -o -name build.gradle -o -name package.json -o -name *.sql \\\\\\))",
+      "Bash(find E:/claudeCoding/my-worktrees/jaxz6-5/opus-bench-jaxz6-5-opus-20260613-214630/src/main/webapp -type f \\\\\\(-name *.jsp -o -name *.html \\\\\\))",
+      "Bash(mvn -q compile)",
+      "Bash(echo \"EXIT:$?\")"
+    ]
+  }
+}

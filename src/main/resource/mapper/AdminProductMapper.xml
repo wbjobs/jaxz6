@@ -75,4 +75,47 @@
         from orderitem i, product p
         where i.pid = p.pid and oid = #{oid}
     </select>
+
+    <!-- ============ 后台数据看板聚合查询 ============ -->
+
+    <!-- 总订单数（全部状态） -->
+    <select id="countAllOrders" resultType="long">
+        select count(*) from orders
+    </select>
+
+    <!-- 总营收（仅已付款 state=1），coalesce 防止无数据返回 null -->
+    <select id="sumPaidRevenue" resultType="double">
+        select coalesce(sum(total), 0) from orders where state = 1
+    </select>
+
+    <!-- 各状态订单数（全部状态），只返回实际存在的状态，避免无谓的 0 -->
+    <select id="countOrdersByStatus" resultType="map">
+        select state, count(*) as cnt
+        from orders
+        group by state
+        order by state
+    </select>
+
+    <!-- 热销商品 Top10（仅已付款订单中的销量） -->
+    <select id="findHotProducts" resultType="map">
+        select p.pname as pname,
+               p.pimage as pimage,
+               sum(i.count) as totalCount,
+               coalesce(sum(i.subtotal), 0) as totalAmount
+        from orderitem i
+        join product p on i.pid = p.pid
+        join orders  o on i.oid = o.oid
+        where o.state = 1
+        group by p.pid, p.pname, p.pimage
+        order by totalCount desc
+        limit 10
+    </select>
+
+    <!-- 最近订单 10 条（全部状态）；ordertime 需别名映射到实体 orderTime -->
+    <select id="findRecentOrders" resultType="Order">
+        select oid, ordertime as orderTime, total, state, name
+        from orders
+        order by ordertime desc
+        limit 10
+    </select>
 </mapper>
