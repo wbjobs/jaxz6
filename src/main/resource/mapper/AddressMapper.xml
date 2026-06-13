@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ssm.dao.AddressMapper">
+
+    <insert id="addAddress" parameterType="Address">
+        insert into address (aid, uid, name, telephone, address, is_default)
+        values (
+            #{aid},
+            #{uid},
+            #{name},
+            #{telephone},
+            #{address},
+            #{is_default}
+        )
+    </insert>
+
+    <update id="updateAddress" parameterType="Address">
+        update address
+        set
+            name = #{name},
+            telephone = #{telephone},
+            address = #{address},
+            is_default = #{is_default}
+        where aid = #{aid} and uid = #{uid}
+    </update>
+
+    <delete id="deleteAddress">
+        delete from address
+        where aid = #{aid} and uid = #{uid}
+    </delete>
+
+    <select id="findByUid" resultType="Address">
+        select *
+        from address
+        where uid = #{uid}
+        order by is_default desc
+    </select>
+
+    <select id="findByAid" resultType="Address">
+        select *
+        from address
+        where aid = #{aid}
+    </select>
+
+    <select id="findDefaultByUid" resultType="Address">
+        select *
+        from address
+        where uid = #{uid} and is_default = 1
+        limit 1
+    </select>
+
+    <select id="countByUid" resultType="int">
+        select count(*)
+        from address
+        where uid = #{uid}
+    </select>
+
+    <update id="clearDefault">
+        update address
+        set is_default = 0
+        where uid = #{uid}
+    </update>
+
+    <update id="setDefault">
+        update address
+        set is_default = 1
+        where aid = #{aid} and uid = #{uid}
+    </update>
+
+</mapper>

@@ -6,10 +6,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import ssm.entity.Address;
 import ssm.entity.Order;
 import ssm.entity.OrderItem;
 import ssm.entity.Product;
 import ssm.entity.User;
+import ssm.service.AddressService;
 import ssm.service.ProductService;
 import ssm.utils.CommonsUtils;
 import ssm.vo.Cart;
@@ -30,7 +32,10 @@ public class ProductController {
     
     @Autowired
     ProductService service;
-    
+
+    @Autowired
+    AddressService addressService;
+
     // 实现分页获取商品列表
     @RequestMapping(value = "/productList", method = RequestMethod.GET)
     public String getProductList(HttpServletRequest request){
@@ -297,23 +302,60 @@ public class ProductController {
         service.submitOrder(order);
         
         session.setAttribute("order", order);
-        return "redirect:"+ request.getContextPath() +"/order_info.jsp";
+        return "redirect:"+ request.getContextPath() +"/orderInfoUI";
     }
     
-    //暂时无法实现 2018.11.20
-//    //确认订单---更新收获人信息+在线支付
-//    public String confirmOrder(HttpServletRequest request, HttpServletResponse response){
-//        //1、更新收货人信息
-//        Map<String, String[]> properties = request.getParameterMap();
-//        Order order = new Order();
-//        try {
-//            BeanUtils.populate(order, properties);
-//        } catch (IllegalAccessException | InvocationTargetException e) {
-//            e.printStackTrace();
-//        }
-//
-//        service.updateOrderAddr(order);
-//    }
+    //展示下单确认页（携带用户的收货地址供选择）
+    @RequestMapping(value = "/orderInfoUI")
+    public String orderInfoUI(HttpServletRequest request, HttpSession session){
+        User user = (User) session.getAttribute("user");
+        if(user == null){
+            return "redirect:/login.jsp";
+        }
+        //submitOrder 已把待确认订单放入session
+        Order order = (Order) session.getAttribute("order");
+        if(order == null){
+            return "redirect:"+ request.getContextPath() +"/cart.jsp";
+        }
+        //加载该用户的收货地址列表，供下单页选择
+        List<Address> addressList = addressService.findByUid(user.getUid());
+        request.setAttribute("addressList", addressList);
+        return "order_info";
+    }
+
+    //确认订单---把所选收货地址写入订单
+    @RequestMapping(value = "/confirmOrder", method = RequestMethod.POST)
+    public String confirmOrder(HttpServletRequest request, HttpSession session){
+        User user = (User) session.getAttribute("user");
+        if(user == null){
+            return "redirect:/login.jsp";
+        }
+        Order order = (Order) session.getAttribute("order");
+        if(order == null){
+            return "redirect:"+ request.getContextPath() +"/cart.jsp";
+        }
+        String aid = request.getParameter("aid");
+        //未选择地址，回到下单页提示
+        if(aid == null || aid.trim().isEmpty()){
+            request.setAttribute("addressError", "请选择收货地址");
+            request.setAttribute("addressList", addressService.findByUid(user.getUid()));
+            return "order_info";
+        }
+        Address addr = addressService.findByAid(aid);
+        //属主校验，防止使用他人地址
+        if(addr == null || !user.getUid().equals(addr.getUid())){
+            request.setAttribute("addressError", "收货地址不存在");
+            request.setAttribute("addressList", addressService.findByUid(user.getUid()));
+            return "order_info";
+        }
+        //把地址快照写入订单（复用已有的 updateOrderAddr）
+        order.setAddress(addr.getAddress());
+        order.setName(addr.getName());
+        order.setTelephone(addr.getTelephone());
+        service.updateOrderAddr(order);
+        session.setAttribute("order", order);
+        return "redirect:"+ request.getContextPath() +"/myOrders";
+    }
     
     @RequestMapping(value = "/myOrders")
     public String myOrders(HttpServletRequest request, HttpSession session){

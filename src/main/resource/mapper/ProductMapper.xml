@@ -93,7 +93,7 @@
         set 
         address = #{address},
         name = #{name},
-        telephone = #{telephone},
+        telephone = #{telephone}
         where oid = #{oid}
     </update>
     <select id="findAllOrdersByUid" parameterType="String"
