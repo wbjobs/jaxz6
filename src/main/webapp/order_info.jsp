@@ -68,30 +68,17 @@ body {
 
 		<div>
 			<hr />
-			<form class="form-horizontal"
-				style="margin-top: 5px; margin-left: 150px;">
-				<div class="form-group">
-					<label for="username" class="col-sm-1 control-label">地址</label>
-					<div class="col-sm-5">
-						<input type="text" class="form-control" id="username"
-							placeholder="请输入收货地址">
-					</div>
-				</div>
-				<div class="form-group">
-					<label for="inputPassword3" class="col-sm-1 control-label">收货人</label>
-					<div class="col-sm-5">
-						<input type="password" class="form-control" id="inputPassword3"
-							placeholder="请输收货人">
-					</div>
-				</div>
-				<div class="form-group">
-					<label for="confirmpwd" class="col-sm-1 control-label">电话</label>
-					<div class="col-sm-5">
-						<input type="password" class="form-control" id="confirmpwd"
-							placeholder="请输入联系方式">
-					</div>
-				</div>
-			</form>
+			<div style="margin-top: 5px; margin-left: 150px;">
+				<h4>收货信息</h4>
+				<c:if test="${!empty order.name}">
+					<p><strong>收货人：</strong>${order.name}</p>
+					<p><strong>联系电话：</strong>${order.telephone}</p>
+					<p><strong>收货地址：</strong>${order.address}</p>
+				</c:if>
+				<c:if test="${empty order.name}">
+					<p class="text-muted">未填写收货信息</p>
+				</c:if>
+			</div>
 
 			<hr />
 

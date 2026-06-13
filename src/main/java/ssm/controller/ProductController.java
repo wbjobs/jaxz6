@@ -6,10 +6,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import ssm.entity.Address;
 import ssm.entity.Order;
 import ssm.entity.OrderItem;
 import ssm.entity.Product;
 import ssm.entity.User;
+import ssm.service.AddressService;
 import ssm.service.ProductService;
 import ssm.utils.CommonsUtils;
 import ssm.vo.Cart;
@@ -30,6 +32,9 @@ public class ProductController {
     
     @Autowired
     ProductService service;
+
+    @Autowired
+    AddressService addressService;
     
     // 实现分页获取商品列表
     @RequestMapping(value = "/productList", method = RequestMethod.GET)
@@ -264,11 +269,26 @@ public class ProductController {
         //4、private int state;  //是否已付款，1:已付款  0：未付款
         order.setState(0);
         //5、private String address;  // 收货地址
-        order.setAddress(null);
         //6、private String name;  // 收货人姓名
-        order.setName(null);
         //7、private String telephone;  // 收货人联系电话
-        order.setTelephone(null);
+        // 从选中的地址获取收货信息
+        String addressId = request.getParameter("addressId");
+        if (addressId != null && !addressId.isEmpty()) {
+            Address addr = addressService.findByAid(addressId);
+            if (addr != null) {
+                order.setAddress(addr.getAddress());
+                order.setName(addr.getName());
+                order.setTelephone(addr.getTelephone());
+            } else {
+                order.setAddress(null);
+                order.setName(null);
+                order.setTelephone(null);
+            }
+        } else {
+            order.setAddress(null);
+            order.setName(null);
+            order.setTelephone(null);
+        }
         //8、private User user; //订单属于哪个用户
         order.setUser(user);
         //9、 订单的订单项 List<OrderItem> orderItems = new ArrayList<>();

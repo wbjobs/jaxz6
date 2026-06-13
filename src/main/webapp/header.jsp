@@ -19,6 +19,7 @@
 			<c:if test="${!empty user}">
 				<li style="color:red">欢迎您，${user.username}</li>
 				<li><a href="${pageContext.request.contextPath}/user/logout">退出</a> </li>
+				<li><a href="${pageContext.request.contextPath}/address/list">地址管理</a></li>
 			</c:if>
 			<li><a href="cart.jsp">购物车</a></li>
 			<li><a href="${pageContext.request.contextPath}/myOrders">我的订单</a></li>
