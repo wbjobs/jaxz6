@@ -7,7 +7,10 @@ import ssm.dao.ProductMapper;
 import ssm.entity.Category;
 import ssm.entity.Order;
 import ssm.entity.OrderItem;
+import ssm.entity.OrderState;
 import ssm.entity.Product;
+import ssm.exception.OrderStateException;
+import ssm.service.OrderStateService;
 import ssm.service.ProductService;
 import ssm.vo.PageBean;
 import ssm.vo.ProductVo;
@@ -19,6 +22,8 @@ import java.util.List;
 public class ProductServiceImpl implements ProductService {
     @Autowired
     ProductMapper mapper;
+    @Autowired
+    OrderStateService orderStateService;
     @Override
     public List<Product> findAllProduct() {
 
@@ -150,5 +155,26 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<OrderItem> findAllOrderItemByOid(String oid) {
         return mapper.findAllOrderItemByOid(oid);
+    }
+
+    @Override
+    public void updateOrderState(String oid, int targetState, String uid) {
+        // Security check: verify this order belongs to this user
+        List<Order> userOrders = mapper.findAllOrdersByUid(uid);
+        boolean ownsOrder = false;
+        if (userOrders != null) {
+            for (Order o : userOrders) {
+                if (o.getOid().equals(oid)) {
+                    ownsOrder = true;
+                    break;
+                }
+            }
+        }
+        if (!ownsOrder) {
+            throw new OrderStateException("\u8ba2\u5355\u4e0d\u5b58\u5728\u6216\u65e0\u6743\u64cd\u4f5c: " + oid);
+        }
+
+        // Delegate to centralized transition logic
+        orderStateService.transition(oid, OrderState.fromCode(targetState));
     }
 }

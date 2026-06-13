@@ -117,4 +117,7 @@
         from orderitem i, product p
         where i.pid = p.pid and i.oid = #{oid}
     </select>
-</mapper>    
+    <update id="updateOrderState">
+        update orders set state = #{state} where oid = #{oid}
+    </update>
+</mapper>

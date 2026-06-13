@@ -6,8 +6,10 @@ import ssm.dao.AdminProductMapper;
 import ssm.entity.Category;
 import ssm.entity.Order;
 import ssm.entity.OrderItem;
+import ssm.entity.OrderState;
 import ssm.entity.Product;
 import ssm.service.AdminProductService;
+import ssm.service.OrderStateService;
 import ssm.vo.ConditionVo;
 
 import java.util.List;
@@ -16,6 +18,9 @@ import java.util.List;
 public class AdminProductServiceImpl implements AdminProductService {
     @Autowired
     AdminProductMapper mapper;
+
+    @Autowired
+    OrderStateService orderStateService;
     
     @Override
     public List<Product> findAllProduct() {
@@ -53,12 +58,24 @@ public class AdminProductServiceImpl implements AdminProductService {
     }
 
     @Override
-    public List<Order> findAllOrders() {
-        return mapper.findAllOrders();
+    public List<Order> findAllOrders(Integer state) {
+        return mapper.findAllOrders(state);
     }
 
     @Override
     public List<OrderItem> finOrderInfoByOid(String oid) {
         return mapper.finOrderInfoByOid(oid);
+    }
+
+    @Override
+    public void updateOrderState(String oid, int targetState) {
+        orderStateService.transition(oid, OrderState.fromCode(targetState));
+    }
+
+    @Override
+    public int bulkUpdateOrderState(List<String> oids, int expectedCurrent, int targetState) {
+        return orderStateService.bulkTransition(oids,
+            OrderState.fromCode(expectedCurrent),
+            OrderState.fromCode(targetState));
     }
 }

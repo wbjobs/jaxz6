@@ -35,4 +35,6 @@ public interface ProductService {
     List<Order> findAllOrders(String uid);
 
     List<OrderItem> findAllOrderItemByOid(String oid);
+
+    void updateOrderState(String oid, int targetState, String uid);
 }

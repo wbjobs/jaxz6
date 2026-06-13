@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find . -type f -name *Test* -o -name *test*)",
+      "Bash(mvn compile:*)"
+    ]
+  }
+}

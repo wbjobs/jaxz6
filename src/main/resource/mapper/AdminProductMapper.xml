@@ -59,6 +59,12 @@
     </select>
     <select id="findAllOrders" resultType="Order">
         select * from orders
+        <where>
+            <if test="state != null">
+                state = #{state}
+            </if>
+        </where>
+        order by orderTime desc
     </select>
     <resultMap id="allOrderItemByOid" type="OrderItem">
         <result property="count" column="count"/>
@@ -75,4 +81,19 @@
         from orderitem i, product p
         where i.pid = p.pid and oid = #{oid}
     </select>
+    <select id="findOrderByOid" parameterType="String" resultType="Order">
+        select * from orders where oid = #{oid}
+    </select>
+    <update id="updateOrderState">
+        update orders set state = #{state} where oid = #{oid}
+    </update>
+    <update id="bulkUpdateOrderState">
+        update orders
+        set state = #{state}
+        where oid in
+        <foreach collection="oids" item="oid" open="(" separator="," close=")">
+            #{oid}
+        </foreach>
+        and state = #{expectedCurrent}
+    </update>
 </mapper>

@@ -100,4 +100,19 @@ public class Order implements Serializable {
     public void setOrderItems(List<OrderItem> orderItems) {
         this.orderItems = orderItems;
     }
+
+    /** Transient helper: wraps int state into OrderState enum. */
+    public OrderState getOrderState() {
+        return OrderState.fromCode(this.state);
+    }
+
+    /** For JSP EL: ${order.stateLabel} */
+    public String getStateLabel() {
+        return getOrderState().getLabel();
+    }
+
+    /** For JSP EL: ${order.stateCssClass} */
+    public String getStateCssClass() {
+        return getOrderState().getCssClass();
+    }
 }

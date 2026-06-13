@@ -43,4 +43,6 @@ public interface ProductMapper {
     List<Order> findAllOrdersByUid(@Param("uid") String uid);
 
     List<OrderItem> findAllOrderItemByOid(String oid);
+
+    int updateOrderState(@Param("oid") String oid, @Param("state") int state);
 }

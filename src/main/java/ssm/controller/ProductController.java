@@ -4,12 +4,16 @@ package ssm.controller;
 import org.apache.commons.beanutils.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
 import ssm.entity.Order;
 import ssm.entity.OrderItem;
+import ssm.entity.OrderState;
 import ssm.entity.Product;
 import ssm.entity.User;
+import ssm.exception.OrderStateException;
 import ssm.service.ProductService;
 import ssm.utils.CommonsUtils;
 import ssm.vo.Cart;
@@ -339,6 +343,79 @@ public class ProductController {
         }
         request.setAttribute("orderList", orderList);
         return "/order_list";
+    }
+
+    // ========== User Order State Management ==========
+
+    /**
+     * User cancels an unpaid order (0 -> 5).
+     */
+    @RequestMapping(value = "/order/cancel/{oid}", method = RequestMethod.POST)
+    @ResponseBody
+    public Map<String, Object> cancelOrder(@PathVariable String oid, HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return errorResult("\u8bf7\u5148\u767b\u5f55");
+        }
+        return executeUserTransition(oid, OrderState.CANCELLED, user.getUid());
+    }
+
+    /**
+     * User pays an order (0 -> 1).
+     */
+    @RequestMapping(value = "/order/pay/{oid}", method = RequestMethod.POST)
+    @ResponseBody
+    public Map<String, Object> payOrder(@PathVariable String oid, HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return errorResult("\u8bf7\u5148\u767b\u5f55");
+        }
+        return executeUserTransition(oid, OrderState.PAID, user.getUid());
+    }
+
+    /**
+     * User confirms receipt of shipped order (2 -> 3).
+     */
+    @RequestMapping(value = "/order/confirm/{oid}", method = RequestMethod.POST)
+    @ResponseBody
+    public Map<String, Object> confirmReceipt(@PathVariable String oid, HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return errorResult("\u8bf7\u5148\u767b\u5f55");
+        }
+        return executeUserTransition(oid, OrderState.RECEIVED, user.getUid());
+    }
+
+    /**
+     * User marks received order as complete (3 -> 4).
+     */
+    @RequestMapping(value = "/order/complete/{oid}", method = RequestMethod.POST)
+    @ResponseBody
+    public Map<String, Object> completeOrder(@PathVariable String oid, HttpSession session) {
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return errorResult("\u8bf7\u5148\u767b\u5f55");
+        }
+        return executeUserTransition(oid, OrderState.COMPLETED, user.getUid());
+    }
+
+    private Map<String, Object> executeUserTransition(String oid, OrderState target, String uid) {
+        try {
+            service.updateOrderState(oid, target.getCode(), uid);
+            Map<String, Object> result = new HashMap<>();
+            result.put("success", true);
+            result.put("message", "\u64cd\u4f5c\u6210\u529f");
+            return result;
+        } catch (OrderStateException e) {
+            return errorResult(e.getMessage());
+        }
+    }
+
+    private Map<String, Object> errorResult(String message) {
+        Map<String, Object> result = new HashMap<>();
+        result.put("success", false);
+        result.put("message", message);
+        return result;
     }
 }
 

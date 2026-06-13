@@ -5,11 +5,10 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>会员登录</title>
+<title>订单详情</title>
 <link rel="stylesheet" href="css/bootstrap.min.css" type="text/css" />
 <script src="js/jquery-1.11.3.min.js" type="text/javascript"></script>
 <script src="js/bootstrap.min.js" type="text/javascript"></script>
-<!-- 引入自定义css文件 style.css -->
 <link rel="stylesheet" href="css/style.css" type="text/css" />
 <style>
 body {
@@ -22,12 +21,48 @@ body {
 	height: 300px;
 }
 </style>
+<script type="text/javascript">
+function payNow(oid) {
+	if (!confirm('确认支付？')) return;
+	$.ajax({
+		url: '${pageContext.request.contextPath}/order/pay/' + oid,
+		type: 'POST',
+		dataType: 'json',
+		success: function(res) {
+			if (res.success) {
+				alert('支付成功！');
+				window.location.href = '${pageContext.request.contextPath}/myOrders';
+			} else {
+				alert('支付失败: ' + res.message);
+			}
+		},
+		error: function() { alert('请求失败，请重试'); }
+	});
+}
+
+function cancelNow(oid) {
+	if (!confirm('确认取消此订单？取消后不可恢复。')) return;
+	$.ajax({
+		url: '${pageContext.request.contextPath}/order/cancel/' + oid,
+		type: 'POST',
+		dataType: 'json',
+		success: function(res) {
+			if (res.success) {
+				alert('订单已取消');
+				window.location.href = '${pageContext.request.contextPath}/myOrders';
+			} else {
+				alert('取消失败: ' + res.message);
+			}
+		},
+		error: function() { alert('请求失败，请重试'); }
+	});
+}
+</script>
 </head>
 
 <body>
-	<!-- 引入header.jsp -->
 	<jsp:include page="/header.jsp"></jsp:include>
-	
+
 	<div class="container">
 		<div class="row">
 			<div style="margin: 0 auto; margin-top: 10px; width: 950px;">
@@ -47,15 +82,15 @@ body {
 						<c:forEach items="${order.orderItems}" var="orderItem">
 							<tr class="active">
 								<td width="60" width="40%"><input type="hidden" name="id"
-																  value="22"> <img src="${pageContext.request.contextPath}/${orderItem.product.pimage}" width="70"
-																				   height="60"></td>
+															  value="22"> <img src="${pageContext.request.contextPath}/${orderItem.product.pimage}" width="70"
+																			   height="60"></td>
 								<td width="30%"><a target="_blank"> ${orderItem.product.pname}</a></td>
 								<td width="20%">￥${orderItem.product.shop_price}</td>
 								<td width="10%">${orderItem.count}</td>
 								<td width="15%"><span class="subtotal">￥${orderItem.subtotal}</span></td>
 							</tr>
 						</c:forEach>
-						
+
 					</tbody>
 				</table>
 			</div>
@@ -80,14 +115,14 @@ body {
 				<div class="form-group">
 					<label for="inputPassword3" class="col-sm-1 control-label">收货人</label>
 					<div class="col-sm-5">
-						<input type="password" class="form-control" id="inputPassword3"
-							placeholder="请输收货人">
+						<input type="text" class="form-control" id="inputPassword3"
+							placeholder="请输入收货人">
 					</div>
 				</div>
 				<div class="form-group">
 					<label for="confirmpwd" class="col-sm-1 control-label">电话</label>
 					<div class="col-sm-5">
-						<input type="password" class="form-control" id="confirmpwd"
+						<input type="text" class="form-control" id="confirmpwd"
 							placeholder="请输入联系方式">
 					</div>
 				</div>
@@ -115,23 +150,23 @@ body {
 						src="./bank_img/guangda.bmp" align="middle" />&nbsp;&nbsp;&nbsp;&nbsp;
 					<input type="radio" name="pd_FrpId" value="CMBCHINA-NET-B2C" />招商银行
 					<img src="./bank_img/cmb.bmp" align="middle" />
-
 				</p>
 				<hr />
 				<p style="text-align: right; margin-right: 100px;">
-					<a href="javascript:document.getElementById('orderForm').submit();">
-						<img src="./images/finalbutton.gif" width="204" height="51"
-						border="0" />
-					</a>
+					<button type="button" class="btn btn-danger btn-lg" onclick="payNow('${order.oid}')">
+						立即支付 ￥${order.total}
+					</button>
+					&nbsp;&nbsp;
+					<button type="button" class="btn btn-default btn-lg" onclick="cancelNow('${order.oid}')">
+						取消订单
+					</button>
 				</p>
 				<hr />
-
 			</div>
 		</div>
 
 	</div>
 
-	<!-- 引入footer.jsp -->
 	<jsp:include page="/footer.jsp"></jsp:include>
 
 </body>

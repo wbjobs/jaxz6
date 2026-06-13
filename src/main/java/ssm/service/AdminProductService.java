@@ -23,7 +23,11 @@ public interface AdminProductService {
 
     public List<Product> findProductListByConditionVo(ConditionVo conditionVo);
 
-    List<Order> findAllOrders();
+    List<Order> findAllOrders(Integer state);
 
     List<OrderItem> finOrderInfoByOid(String oid);
+
+    void updateOrderState(String oid, int targetState);
+
+    int bulkUpdateOrderState(java.util.List<String> oids, int expectedCurrent, int targetState);
 }
