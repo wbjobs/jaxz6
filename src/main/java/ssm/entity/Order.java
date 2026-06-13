@@ -25,7 +25,11 @@ public class Order implements Serializable {
     private String telephone;  // 收货人联系电话
     
     private User user; //订单属于哪个用户
-    
+
+    private Double originalTotal;
+    private Double discountAmount;
+    private String discountRuleId;
+
     // 订单的订单项
     List<OrderItem> orderItems = new ArrayList<>();
 
@@ -99,5 +103,29 @@ public class Order implements Serializable {
 
     public void setOrderItems(List<OrderItem> orderItems) {
         this.orderItems = orderItems;
+    }
+
+    public Double getOriginalTotal() {
+        return originalTotal;
+    }
+
+    public void setOriginalTotal(Double originalTotal) {
+        this.originalTotal = originalTotal;
+    }
+
+    public Double getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(Double discountAmount) {
+        this.discountAmount = discountAmount;
+    }
+
+    public String getDiscountRuleId() {
+        return discountRuleId;
+    }
+
+    public void setDiscountRuleId(String discountRuleId) {
+        this.discountRuleId = discountRuleId;
     }
 }

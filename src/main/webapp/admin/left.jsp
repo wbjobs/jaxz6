@@ -30,6 +30,8 @@
 		d.add('010401','0104','商品管理','${pageContext.request.contextPath}/adminProductList','','mainFrame');
 		d.add('0105','01','订单管理');
 		d.add('010501','0105','订单管理','${pageContext.request.contextPath}/findAllOrders','','mainFrame');
+		d.add('0106','01','促销管理');
+		d.add('010601','0106','折扣规则','${pageContext.request.contextPath}/adminDiscountList','','mainFrame');
 		document.write(d);
 		
 	</script>

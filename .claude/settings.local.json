@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /home/user -type f -name *.java -o -name *.xml -o -name *.jsp -o -name *.css -o -name *.sql)",
+      "Bash(mvn clean:*)"
+    ]
+  }
+}

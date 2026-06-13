@@ -10,8 +10,11 @@ import ssm.entity.Order;
 import ssm.entity.OrderItem;
 import ssm.entity.Product;
 import ssm.entity.User;
+import ssm.entity.DiscountRule;
 import ssm.service.ProductService;
 import ssm.utils.CommonsUtils;
+import ssm.utils.DiscountResult;
+import ssm.utils.DiscountUtils;
 import ssm.vo.Cart;
 import ssm.vo.CartItem;
 import ssm.vo.PageBean;
@@ -30,6 +33,9 @@ public class ProductController {
     
     @Autowired
     ProductService service;
+
+    @Autowired
+    ssm.dao.DiscountRuleMapper discountRuleMapper;
     
     // 实现分页获取商品列表
     @RequestMapping(value = "/productList", method = RequestMethod.GET)
@@ -252,15 +258,32 @@ public class ProductController {
         if(user == null){
             return "redirect:/login.jsp";
         }
+
+        Cart cart = (Cart) session.getAttribute("cart");
+        double originalTotal = cart.getTotal();
+
+        // 计算折扣
+        double discountAmount = 0.0;
+        String discountRuleId = null;
+        List<DiscountRule> activeRules = discountRuleMapper.findActiveDiscountRules();
+        if (activeRules != null && !activeRules.isEmpty()) {
+            DiscountResult result = DiscountUtils.calculateBestDiscount(cart, activeRules);
+            if (result != null) {
+                discountAmount = result.getDiscountAmount();
+                discountRuleId = result.getDiscountRuleId();
+            }
+        }
+        double finalTotal = originalTotal - discountAmount;
+        if (finalTotal < 0) finalTotal = 0;
+
         // 封装一个Order对象传给Service层
         Order order = new Order();
         //1、private String oid;  //订单号
         order.setOid(CommonsUtils.getUUID());
         //2、private Date orderTime;  // 下单时间
         order.setOrderTime(new Date());
-        //3、private double total;  // 订单总金额
-        Cart cart = (Cart) session.getAttribute("cart");
-        order.setTotal(cart.getTotal());
+        //3、private double total;  // 订单总金额（折扣后实付金额）
+        order.setTotal(finalTotal);
         //4、private int state;  //是否已付款，1:已付款  0：未付款
         order.setState(0);
         //5、private String address;  // 收货地址
@@ -271,6 +294,10 @@ public class ProductController {
         order.setTelephone(null);
         //8、private User user; //订单属于哪个用户
         order.setUser(user);
+        // 折扣信息
+        order.setOriginalTotal(originalTotal);
+        order.setDiscountAmount(discountAmount > 0 ? discountAmount : null);
+        order.setDiscountRuleId(discountRuleId);
         //9、 订单的订单项 List<OrderItem> orderItems = new ArrayList<>();
         Map<String, CartItem> cartItems = cart.getCartItems();
         for(Map.Entry<String, CartItem> entry : cartItems.entrySet()){

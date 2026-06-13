@@ -61,7 +61,16 @@ body {
 			</div>
 
 			<div style="text-align: right; margin-right: 120px;">
-				商品金额: <strong style="color: #ff6600;">￥${order.total}元</strong>
+				<c:choose>
+					<c:when test="${order.originalTotal != null and order.discountAmount != null and order.discountAmount > 0}">
+						商品原价: <span style="text-decoration:line-through; color:#999;">￥${order.originalTotal}</span><br/>
+						<span style="color:green;">优惠减免: -￥${order.discountAmount}</span><br/>
+						<strong style="color:#ff6600; font-size:18px;">实付金额: ￥${order.total}元</strong>
+					</c:when>
+					<c:otherwise>
+						商品金额: <strong style="color: #ff6600;">￥${order.total}元</strong>
+					</c:otherwise>
+				</c:choose>
 			</div>
 
 		</div>

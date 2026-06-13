@@ -66,17 +66,10 @@
     </select>
     
     <select id="addOrders" parameterType="Order">
-        insert into orders
-        values (
-            #{oid},
-            #{orderTime},
-            #{total},
-            #{state},
-            #{address},
-            #{name},
-            #{telephone},
-            #{user.uid}
-        )
+        INSERT INTO orders (oid, ordertime, total, state, address, name, telephone, uid,
+                            original_total, discount_amount, discount_rule_id)
+        VALUES (#{oid}, #{orderTime}, #{total}, #{state}, #{address}, #{name}, #{telephone}, #{user.uid},
+                #{originalTotal}, #{discountAmount}, #{discountRuleId})
     </select>
     <select id="addOrderItem" parameterType="OrderItem">
         insert into orderitem

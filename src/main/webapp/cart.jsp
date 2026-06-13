@@ -94,7 +94,7 @@
 				</div>
 
 				<div style="margin-right:130px;">
-					<div style="text-align:right;">
+					<div style="text-align:right;" id="cartTotalArea">
 						<em style="color:#ff6600;">
 							登录后确认是否享有优惠&nbsp;&nbsp;
 						</em> 赠送积分: <em style="color:#ff6600;">${cart.total}</em>&nbsp; 商品金额: <strong style="color:#ff6600;">￥${cart.total}</strong>
@@ -117,6 +117,25 @@
 				<a href="${pageContext.request.contextPath}/">返回首页</a>
 			</div>
 		</c:if>
+
+		<script type="text/javascript">
+			$(function(){
+				$.ajax({
+					url: "${pageContext.request.contextPath}/previewDiscount",
+					type: "GET",
+					dataType: "json",
+					success: function(data){
+						if(data.discountAmount > 0){
+							var html = '<em style="color:#ff6600;">登录后确认是否享有优惠&nbsp;&nbsp;</em>';
+							html += '商品原价: <strong style="color:#ff6600;">￥' + data.originalTotal.toFixed(2) + '</strong><br/>';
+							html += '<span style="color:green;">优惠减免: -￥' + data.discountAmount.toFixed(2) + '</span><br/>';
+							html += '<strong style="color:#ff0000; font-size:18px;">实付金额: ￥' + data.finalTotal.toFixed(2) + '</strong>';
+							$("#cartTotalArea").html(html);
+						}
+					}
+				});
+			});
+		</script>
 
 		<!-- 引入footer.jsp -->
 		<jsp:include page="/footer.jsp"></jsp:include>

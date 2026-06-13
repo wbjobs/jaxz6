@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ssm.dao.DiscountRuleMapper">
+
+    <select id="findAllDiscountRules" resultType="DiscountRule">
+        SELECT * FROM discount_rule ORDER BY start_date DESC
+    </select>
+
+    <select id="findDiscountRuleById" parameterType="String" resultType="DiscountRule">
+        SELECT * FROM discount_rule WHERE rule_id = #{rule_id}
+    </select>
+
+    <insert id="addDiscountRule" parameterType="DiscountRule">
+        INSERT INTO discount_rule
+        VALUES (#{rule_id}, #{name}, #{type}, #{discount_value}, #{min_purchase},
+                #{category_id}, #{start_date}, #{end_date}, #{enabled})
+    </insert>
+
+    <update id="updateDiscountRule" parameterType="DiscountRule">
+        UPDATE discount_rule SET
+            name = #{name},
+            type = #{type},
+            discount_value = #{discount_value},
+            min_purchase = #{min_purchase},
+            category_id = #{category_id},
+            start_date = #{start_date},
+            end_date = #{end_date},
+            enabled = #{enabled}
+        WHERE rule_id = #{rule_id}
+    </update>
+
+    <delete id="delDiscountRuleById" parameterType="String">
+        DELETE FROM discount_rule WHERE rule_id = #{rule_id}
+    </delete>
+
+    <select id="findActiveDiscountRules" resultType="DiscountRule">
+        SELECT * FROM discount_rule
+        WHERE enabled = 1
+          AND start_date &lt;= NOW()
+          AND end_date &gt;= NOW()
+    </select>
+
+</mapper>
